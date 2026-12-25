@@ -1,0 +1,7 @@
+---
+import {roles,translate} from '../content';
+const t=translate(Astro.props.lang);
+---
+<div class="roster">
+  {roles.map(role=><section><h2>{t(role)}</h2></section>)}
+</div>

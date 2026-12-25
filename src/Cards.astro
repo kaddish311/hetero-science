@@ -1,13 +1,18 @@
 ---
-import {topics,url} from './content';
+import {groups,href,translate} from './content';
 import Drawing from './Drawing.astro';
 import Icon from './Icon.astro';
-const {count=6}=Astro.props;
+const {lang,compact=false}=Astro.props;
+const t=translate(lang);
+const Level=compact?'h3':'h2';
 ---
-<div class="cards">
-  {topics.slice(0,count).map((t,i)=><a class="card" href={url('research/'+t.id+'/')}>
-    <Drawing i={i}/>
-    <h3>{t.title} <Icon icon="diagonal" size={19}/></h3>
-    <p>{t.intro}</p>
-  </a>)}
+<div class:list={['directory',{compact}]}>
+  {groups.map(g=><section class="cluster" id={g.id}>
+    <Level>{t(g.label)}</Level>
+    {g.topics.map(topic=><a class="topic-link" href={href(lang,topic.path)}>
+      <Drawing id={topic.icon}/>
+      <span>{t(topic.label)}</span>
+      <Icon size={19}/>
+    </a>)}
+  </section>)}
 </div>

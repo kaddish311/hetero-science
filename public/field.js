@@ -5,7 +5,6 @@
   const ctx = canvas.getContext('2d');
   const slider = document.querySelector('#parameter');
   const slides = Array.from(document.querySelectorAll('[data-slide]'));
-  const labels = ['相位','宽度','频率'];
   let current = 0, frame;
   const {sin,cos,exp,hypot,PI} = Math;
   function draw(){
@@ -77,20 +76,20 @@
   }
   function queue(){cancelAnimationFrame(frame); frame=requestAnimationFrame(draw)}
   function select(i){
+    if (!slides.length) { queue();return; }
     current=(i+slides.length)%slides.length;
     slides.forEach((el,j)=>el.hidden=j!==current);
     document.querySelectorAll('[data-pick]').forEach((el,j)=>el.setAttribute('aria-pressed',String(current===j)));
     if(slider){
       slider.value='50';
-      document.querySelector('label[for=parameter]').textContent=labels[current];
+      document.querySelector('label[for=parameter]').textContent=slides[current].dataset.param;
       document.querySelector('output').textContent='50%';
     }
-    canvas.setAttribute('aria-label',slides[current].dataset.slide+'示意图');
-    const link=document.querySelector('#figure-link');
-    if(link)link.hash='figure-'+(current+1);
+    canvas.setAttribute('aria-label',slides[current].dataset.slide);
+    const alternate=document.querySelector('#language');
+    if(alternate)alternate.hash='figure-'+(current+1);
     queue();
   }
-  document.querySelectorAll('[data-step]').forEach(btn=>btn.addEventListener('click',()=>select(current+Number(btn.dataset.step))));
   document.querySelectorAll('[data-pick]').forEach((btn,i)=>btn.addEventListener('click',()=>{
     history.replaceState(null,'','#figure-'+(i+1));select(i);
   }));

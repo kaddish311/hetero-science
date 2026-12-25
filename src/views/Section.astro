@@ -1,0 +1,34 @@
+---
+import {translate,href} from '../content';
+import {records} from '../collections';
+import type {Lang,Link,Menu} from '../content';
+import Topic from './Topic.astro';
+import People from './About.astro';
+import Visual from './Visual.astro';
+import Resources from './Resources.astro';
+import Drawing from '../Drawing.astro';
+interface Props {lang:Lang;page:Link;section:Menu}
+const {lang,page,section}=Astro.props;
+const t=translate(lang);
+---
+<div class="wrap inner">
+  <aside aria-label={t(section.label)}>
+    {page.icon?<Topic {lang} {page}/>:section.children.map(child=>
+      <a href={href(lang,child.path)} aria-current={child.path===page.path?'page':undefined}>{t(child.label)}</a>)}
+  </aside>
+  <article>
+    <div class="article-head">
+      {page.icon&&<Drawing id={page.icon}/>}
+      <h1>{t(page.label)}</h1>
+    </div>
+    {page.path==='people/'&&<People {lang}/>}
+    {page.path==='resources/'&&<Resources {lang}/>}
+    {page.path==='visual/'&&<Visual {lang}/>}
+    <div class="entries">
+      {(records[lang][page.path]??[]).map(item=><section>
+        <h2>{item.link?<a href={item.link}>{item.title}</a>:item.title}</h2>
+        {item.text&&<p>{item.text}</p>}
+      </section>)}
+    </div>
+  </article>
+</div>

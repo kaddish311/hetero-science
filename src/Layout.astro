@@ -1,75 +1,119 @@
 ---
-import { name, about, url, repo, topics, resources } from './content';
-import { published } from './collections';
+import {team,repo,home,sections,groups,href,translate} from './content';
+import type {Lang,Link,Menu} from './content';
 import Icon from './Icon.astro';
 import './style.css';
-const {title='',desc=about,active=''} = Astro.props;
-const nav = [['','首页'],['about','团队介绍'],['research','研究方向'],['visual','科学可视化'],['resources','学术资源'],...published.map(s=>[s.id,s.title])];
-const entries=[
-  ...nav.slice(1).map(([path,title])=>[title,'栏目',url(path+'/')]),
-  ...topics.map(t=>[t.title,'研究方向',url('research/'+t.id+'/'),t.en+' '+t.keys.join(' ')+' '+t.intro]),
-  ...resources.map(([id,title,org,text])=>[title,'学术资源',url('resources/#'+id),org+text]),
-  ...published.flatMap(s=>s.items.map(it=>[it.title,s.title,url(s.id+'/'),it.text]))
-];
+interface Props {lang:Lang;page:Link;section?:Menu}
+const {lang,page,section}=Astro.props;
+const alt=lang==='zh'?'en':'zh';
+const t=translate(lang);
+const brand=t(team);
+const path=page.path;
+const search=t(['站内搜索','Search']);
+const entries=sections.flatMap(s=>[
+  {item:s,parent:t(home.label)},
+  ...s.children.map(item=>({item,parent:t(s.label)})),
+  ...(s.path==='research/'?groups.flatMap(g=>g.topics.map(item=>({item,parent:t(g.label)}))):[])
+]);
 ---
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang==='zh'?'zh-CN':'en'}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content={desc} />
-    <meta name="theme-color" content="#071e40" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <title>{title?title+' · ':''}{name}</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="theme-color" content="#071e40"/>
+    <link rel="canonical" href={new URL(href(lang,path), Astro.site)}/>
+    <link rel="alternate" hreflang="zh-CN" href={new URL(href('zh',path),Astro.site)}/>
+    <link rel="alternate" hreflang="en" href={new URL(href('en',path),Astro.site)}/>
+    <title>{path?t(page.label)+' · ':''}{brand}</title>
   </head>
   <body id="top">
-    <a class="skip" href="#main">跳到正文</a>
+    <a class="skip" href="#main">{t(['跳到正文','Skip to content'])}</a>
     <header>
       <div class="wrap bar">
-        <a class="brand" href={url()}>{name}</a>
-        <nav id="nav" aria-label="主导航" class:list={[{'many':nav.length>6}]}>
-          {nav.map(([id,label])=><a href={url(id?id+'/':'')} aria-current={active===id?'page':undefined}>{label}</a>)}
+        <a class="brand" href={href(lang)}>{brand}</a>
+        <nav id="nav" aria-label={t(['主导航','Main navigation'])}>
+          <a class="primary" aria-current={!path?'page':undefined} href={href(lang)}>{t(home.label)}</a>
+          {sections.map((s,i)=><div class="menu-group">
+            <a class="primary" href={href(lang,s.path)} aria-current={s.path===section?.path?(s.path===path?'page':'location'):undefined}>{t(s.label)}</a>
+            <button class="expand" aria-label={t(s.label)+t(['子菜单',' submenu'])} aria-controls={'sub'+i} aria-expanded="false"><Icon icon="right" size={13}/></button>
+            <div class="sub" id={'sub'+i} hidden>
+              {s.children.map(c=><a href={href(lang,c.path)}>{t(c.label)}</a>)}
+            </div>
+          </div>)}
         </nav>
         <div class="tools">
-          <button id="search" aria-label="站内搜索" title="站内搜索"><Icon icon="search" size={22}/></button>
-          <a class="github" href={repo} target="_blank" rel="noopener">GitHub <Icon icon="diagonal" size={15}/></a>
-          <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="切换导航"><Icon icon="menu"/><Icon icon="close"/></button>
+          <button id="search" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
+          <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['切换到英文','Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
+          <button id="menu" aria-controls="nav" aria-expanded="false" aria-label={t(['切换导航','Toggle navigation'])}><Icon icon="menu"/><Icon icon="close"/></button>
         </div>
       </div>
     </header>
     <main id="main"><slot/></main>
     <footer>
+      <div class="wrap sitemap">
+        {sections.map(s=><div><a href={href(lang,s.path)}>{t(s.label)}</a>
+          {s.children.map(c=><a href={href(lang,c.path)}>{t(c.label)}</a>)}
+        </div>)}
+      </div>
       <div class="wrap foot">
-        <a href={url()} class="brand">{name}</a>
-        <a href={repo} target="_blank" rel="noopener">网站源码 <Icon icon="diagonal" size={14}/></a>
-        <a href={repo+'/issues'} target="_blank" rel="noopener">网站反馈 <Icon icon="diagonal" size={14}/></a>
-        <a href="#top">返回顶部 <Icon icon="up" size={16}/></a>
+        <a href={href(lang)} class="brand">{brand}</a>
+        <a href={repo} target="_blank" rel="noopener">{t(['网站源码','Source code'])}<Icon icon="diagonal" size={14}/></a>
+        <a href={repo+'/issues'} target="_blank" rel="noopener">{t(['网站反馈','Feedback'])}<Icon icon="diagonal" size={14}/></a>
+        <a href="#top">{t(['返回顶部','Back to top'])}<Icon icon="up" size={16}/></a>
       </div>
     </footer>
-    <dialog aria-label="站内搜索">
-      <div class="input"><Icon icon="search" size={24}/><input type="search" autocomplete="off" placeholder="搜索研究方向、资源或栏目" aria-label="搜索关键词"/><button aria-label="关闭搜索"><Icon icon="close"/></button></div>
+    <dialog aria-label={search}>
+      <div class="input"><Icon icon="search" size={22}/><input type="search" autocomplete="off" placeholder={t(['搜索栏目或研究方向','Search sections and research topics'])} aria-label={search}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
       <div class="results">
-        {entries.map(([title,group,href,words])=><a href={href} data-words={words}>{title}<small>{group}</small></a>)}
-        <p role="status" hidden>没有匹配的内容，请试试「并行」或「GPU」。</p>
+        {entries.map(({item,parent})=><a href={href(lang,item.path)}>{t(item.label)}<small>{parent}</small></a>)}
+        <p role="status" hidden>{t(['没有匹配的栏目','No matching sections'])}</p>
       </div>
     </dialog>
     <script>
       const menu=document.querySelector<HTMLButtonElement>('#menu')!;
-      const toggle=(open:boolean)=>{
+      const nav=document.querySelector('#nav')!;
+      const toggles=Array.from(nav.querySelectorAll<HTMLButtonElement>('.expand'));
+      const alternate=document.querySelector<HTMLAnchorElement>('#language')!;
+      const syncHash=()=>alternate.hash=location.hash;
+      syncHash();
+      window.addEventListener('hashchange',syncHash);
+      function expand(current?:HTMLButtonElement){
+        for(const b of toggles){
+          const visible=b===current && b.getAttribute('aria-expanded')!=='true';
+          b.setAttribute('aria-expanded',String(visible));
+          document.getElementById(b.getAttribute('aria-controls')!)!.hidden=!visible;
+        }
+      }
+      function toggle(open=false){
+        expand();
         menu.setAttribute('aria-expanded',String(open));
-        document.querySelector('#nav')!.classList.toggle('open',open);
-      };
-      menu.onclick=()=>toggle(menu.getAttribute('aria-expanded')!=='true');
-      document.addEventListener('click',e=>{if(!(e.target as Element).closest('header'))toggle(false)});
-      document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+        nav.classList.toggle('open',open);
+      }
+      for(const b of toggles)b.onclick=()=>expand(b);
+      menu.onclick=()=>toggle(!nav.classList.contains('open'));
+      document.addEventListener('click',e=>{
+        const el=e.target as Element;
+        if(!el.closest('#nav,#menu') || el.closest('a')) toggle();
+      });
+      document.addEventListener('focusin',e=>{
+        if(!(e.target as Element).closest('header'))toggle();
+      });
+      document.addEventListener('keydown',e=>{
+        if(e.key!=='Escape')return;
+        const current=toggles.find(b=>b.getAttribute('aria-expanded')==='true');
+        if(current){expand();current.focus()}
+        else if(nav.classList.contains('open')){toggle();menu.focus()}
+      });
+      window.addEventListener('resize',()=>toggle());
       const dialog=document.querySelector('dialog')!, input=dialog.querySelector('input')!;
       const items=Array.from(dialog.querySelectorAll('a'));
       input.oninput=()=>{
         const q=input.value.trim().toLowerCase();
-        for(const a of items)a.hidden=!(a.textContent+' '+(a.dataset.words||'')).toLowerCase().includes(q);
+        for(const a of items)a.hidden=!a.textContent?.toLowerCase().includes(q);
         dialog.querySelector('p')!.hidden=items.some(a=>!a.hidden);
       };
-      document.querySelector<HTMLButtonElement>('#search')!.onclick=()=>{toggle(false);dialog.showModal();input.focus();input.select()};
+      document.querySelector<HTMLButtonElement>('#search')!.onclick=()=>{toggle();dialog.showModal();input.focus();input.select()};
       dialog.onclick=e=>{if(e.target===dialog||(e.target as Element).closest('button,a'))dialog.close()};
       input.onkeydown=e=>{if(e.key==='Enter')items.find(a=>!a.hidden)?.click()};
     </script>

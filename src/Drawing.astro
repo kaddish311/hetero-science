@@ -1,41 +1,54 @@
 ---
-const {i}=Astro.props;
-const seq=(n:number)=>Array.from({length:n},(_,j)=>j);
-const point=(x:number,y:number)=>[50+(x-y)*2.16,38+(x+y)*1.13-16*Math.sin(x/3.8)*Math.cos(y/5)].join(',');
-const mesh=(j:number,k:boolean)=>seq(41).map(t=>k?point(t/2-10,j):point(j,t/2-10)).join(' ');
+const {id}=Astro.props;
+const count=(n:number)=>Array.from({length:n},(_,i)=>i);
+const blue='#1556cb', cyan='#009b9c', mint='#8af1df', sky='#d8ebff';
+const matrix=[[0,1,5],[0,1,2],[1,2,3],[2,3,4],[3,4,5],[0,4,5]];
 ---
-<svg class="art" aria-hidden="true" viewBox="0 0 100 80" fill="none" stroke="#1761d8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
- {i===0&&<>
-  {seq(4).map(j=><g transform={'translate(50 40) scale('+(j%2?-1:1)+' '+(j<2?1:-1)+')'}>
-   {seq(5).map(n=><path d={`M${n*6+4} ${21-n*3}l12 6${n==2?'v5':''}`} stroke={n===2?'#00a9ae':'#528cf4'}/>)}
-  </g>)}
-  <path d="M16 36 50 18 84 36v7L50 61 16 43Z" fill="#96c4ff"/><path d="M50 54v7l34-18v-7Z" fill="#266dde"/>
-  <path d="M16 36 50 18 84 36 50 54Z" fill="#eef7ff"/>
-  <path d="M29 34 50 23 71 34v4L50 49 29 38Z" fill="#62e1d5"/>
-  <path d="M29 34 50 23 71 34 50 45Z" fill="#c4fbf4"/>
-  <path d="m40 34 10-5 10 5-10 5Z" fill="#07aeb8" stroke="#0295ad"/>
- </>}
- {i===1&&<>
-  {seq(3).map(j=><g transform={`translate(${j*26+5} ${[32,8,32][j]})`}>
-   {seq(3).map(n=><g transform={`translate(0 ${18-9*n})`}>
-    <path d="M0 9 18 0 36 9v7l-18 9-18-9Z" fill="#bbdbff"/>
-    <path d="M18 18v7l18-9V9Z" fill="#2566d9"/>
-    <path d="M0 9 18 0 36 9 18 18Z" fill={j===1?'#a4f6ea':'#f0f8ff'}/>
-    <path d="M4 14l6 3" stroke="#0186aa"/><circle cx="14" cy="19" r=".9" stroke="none" fill="#087bda"/>
-   </g>)}
-  </g>)}
-  <path d="M7 34V24l16-8M76 16l16 8v10M42 69l8 4 8-4" stroke="#00a8a9"/>
- </>}
- {i===2&&<g stroke-width="1.05">
-   {seq(21).map(n=><polyline points={mesh(n-10,true)} stroke={n<9?'#05a9b7':'#1761d8'}/>)}
-   {seq(21).map(n=><polyline points={mesh(n-10,false)} />)}
- </g>}
- {i===3&&<>
-   {seq(3).map(j=>seq(3).map(k=>seq(3).map(n=><path d={`M${12+25*j} ${20+k*20}L${37+25*j} ${20+20*n}`} stroke-width="1"/>)))}
-   {seq(4).map(j=>seq(3).map(k=><circle cx={12+25*j} cy={20+k*20} r="5" fill={j%2?'#76f1df':'#deeeff'}/>))}
- </>}
- {i===4&&<>
-  <rect x="10" y="12" width="80" height="56" rx="5" fill="#ecf5ff"/><path d="M10 25h80m-74-6h2m5 0h2m5 0h2M38 38l-10 8 10 8m24-16 10 8-10 8" stroke-width="3"/><path d="M54 33l-8 26" stroke="#00acb7" stroke-width="3"/>
- </>}
- {i===5&&seq(3).map(n=><path d={`M9 ${52-n*14}l41-21 41 21-41 21Z`} fill={['#326ce1','#78e2df','#eef6ff'][n]}/>)}
+<svg class="art" data-topic={id} aria-hidden="true" viewBox="0 0 104 80" fill="none" stroke={blue} stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  {id==='heterogeneous'&&<>
+    <path d="M43 33h17l-5-5m6 18H44l5 5" stroke={cyan} stroke-width="3"/>
+    {count(2).map(i=><g transform={'translate('+(i?66:6)+' 22)'}>
+      {count(4).map(k=><path d={`M${4+8*k} -6v48M-4 ${6+8*k}h40`} stroke={i?cyan:blue}/>)}
+      <rect width="32" height="36" rx="4" fill={i?mint:sky} stroke={i?cyan:blue}/>
+      {i?count(12).map(n=><rect x={5+(n%3)*8} y={5+Math.floor(n/3)*7} width="5.5" height="5" fill={cyan} stroke="none"/>):
+        <rect x="6" y="8" width="20" height="20" rx="2" fill={blue}/>}
+    </g>)}
+  </>}
+  {id==='architecture'&&<>
+    <path d="M12 36h80M23 36v13m28-13v13m29-13v13M51 29v7" stroke-width="3"/>
+    <rect x="24" y="6" width="54" height="23" rx="3" fill={sky}/>
+    {count(4).map(i=><rect x={29+12*i} y="11" width="8" height="13" fill={blue} stroke="none"/>)}
+    {count(3).map(i=><g transform={'translate('+(11+i*28)+' 49)'}>
+      <rect width="24" height="21" rx="2" fill={mint} stroke={cyan}/>
+      <path d="M5 7h14M5 14h14" stroke={cyan}/>
+    </g>)}
+  </>}
+  {id==='supercomputing'&&<>
+    <path d="M18 46V33H86V46M52 22v33" stroke={cyan} stroke-width="3"/>
+    <rect x="29" y="6" width="46" height="17" rx="4" fill={mint} stroke={cyan}/>
+    <path d="M37 14h2m6 0h2m6 0h2m6 0h5" stroke={cyan} stroke-width="3"/>
+    {count(3).map(i=><g transform={'translate('+(4+34*i)+' 44)'}>
+      {count(2).map(j=><g transform={'translate(0 '+15*j+')'}>
+        <rect width="28" height="13" fill={sky} rx="2"/>
+        <path d="M5 6.5h9"/><circle cx="22" cy="6.5" r="1.7" fill={blue} stroke="none"/>
+      </g>)}
+    </g>)}
+  </>}
+  {id==='software'&&<>
+    <rect x="8" y="8" width="73" height="56" rx="5" fill={sky}/>
+    <path d="M8 23h73M16 16h1m6 0h1m6 0h1M31 34l-10 9 10 9m20-18 10 9-10 9M44 31l-7 24" stroke-width="3"/>
+    <circle cx="75" cy="53" r="20" fill="#eefffc" stroke={cyan}/>
+    <path d="M62 56a13 13 0 1 1 26 0M75 56l8-10" stroke={cyan} stroke-width="3"/>
+    <circle cx="75" cy="56" r="3" fill={cyan} stroke="none"/>
+  </>}
+  {id==='numerics'&&<>
+    <path d="M20 6H11v68h9M84 6h9v68h-9" stroke-width="3"/>
+    {matrix.map((row,y)=>count(6).map(x=><rect x={20+11*x} y={8+11*y} width="9" height="9" rx="1" fill={x===y?blue:row.includes(x)?cyan:sky} stroke="none"/>))}
+  </>}
+  {id==='ai'&&<>
+    <path d="M6 50V28L25 16l19 12v22L25 62Z M6 28l38 22M25 16v46M6 50l38-22" stroke={cyan}/>
+    {[[6,28],[6,50],[25,16],[25,62],[44,28],[44,50],[25,39]].map(([x,y])=><circle cx={x} cy={y} r="4.6" fill={mint} stroke={cyan}/>)}
+    {count(3).map(i=><path d={`M49 28L68 ${14+i*25} 94 27M49 50L68 ${14+i*25} 94 52`} stroke-width="1.8"/>)}
+    {[[68,14],[68,39],[68,64],[94,27],[94,52]].map(([x,y])=><circle cx={x} cy={y} r="5.5" fill={sky}/>)}
+  </>}
 </svg>

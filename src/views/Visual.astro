@@ -1,0 +1,21 @@
+---
+import {translate,href} from '../content';
+const t=translate(Astro.props.lang);
+const figures=[
+  [t(['波场叠加','Wave Superposition']),t(['相位','Phase'])],
+  [t(['高斯曲面','Gaussian Surface']),t(['宽度','Width'])],
+  [t(['径向振荡','Radial Oscillation']),t(['频率','Frequency'])]
+];
+---
+<div class="lab">
+  <div class="tabs">{figures.map(([label],i)=><button data-pick aria-pressed={i===0?'true':'false'}>{label}</button>)}</div>
+  <div class="plot"><canvas data-field role="img"></canvas></div>
+  {figures.map(([name,label],i)=><span hidden={i>0} data-slide={name} data-param={label}></span>)}
+  <div class="controls">
+    <label for="parameter">{figures[0][1]}</label>
+    <input id="parameter" type="range" min="0" max="100" value="50"/>
+    <output for="parameter">50%</output>
+    <button id="reset">{t(['重置','Reset'])}</button>
+  </div>
+</div>
+<script is:inline src={href('zh','field.js')} defer></script>
