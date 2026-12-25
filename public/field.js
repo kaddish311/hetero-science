@@ -82,28 +82,42 @@
     dust(w*h/2200);
   }
   function queue(){cancelAnimationFrame(frame); frame=requestAnimationFrame(draw)}
-  function select(i){
+  function save(){
+    if(!slider)return;
+    const url=new URL(location.href);
+    url.hash='figure-'+(current+1);
+    if(slider.value==='50')url.searchParams.delete('value');
+    else url.searchParams.set('value',slider.value);
+    const alternate=document.querySelector('#language');
+    if(alternate){
+      alternate.hash=url.hash;
+      alternate.search=slider.value==='50'?'':'?value='+slider.value;
+    }
+    if(url.href!==location.href)history.replaceState(null,'',url);
+  }
+  function select(i,value='50'){
     if (!slides.length) { queue();return; }
     current=(i+slides.length)%slides.length;
     slides.forEach((el,j)=>el.hidden=j!==current);
     document.querySelectorAll('[data-pick]').forEach((el,j)=>el.setAttribute('aria-pressed',String(current===j)));
     if(slider){
-      slider.value='50';
+      slider.value=value;
       document.querySelector('label[for=parameter]').textContent=slides[current].dataset.param;
-      document.querySelector('output').textContent='50%';
+      document.querySelector('output').textContent=slider.value+'%';
     }
     canvas.setAttribute('aria-label',slides[current].dataset.slide);
     const alternate=document.querySelector('#language');
-    if(alternate)alternate.hash='figure-'+(current+1);
+    if(alternate)alternate.search=slider.value==='50'?'':'?value='+slider.value;
     queue();
   }
   document.querySelectorAll('[data-pick]').forEach((btn,i)=>btn.addEventListener('click',()=>{
-    history.replaceState(null,'','#figure-'+(i+1));select(i);
+    select(i);save();
   }));
   slider?.addEventListener('input',()=>{
     document.querySelector('output').textContent=slider.value+'%';queue();
   });
-  document.querySelector('#reset')?.addEventListener('click',()=>select(current));
+  slider?.addEventListener('change',save);
+  document.querySelector('#reset')?.addEventListener('click',()=>{select(current);save()});
   document.querySelector('#save-plot')?.addEventListener('click',()=>{
     draw();
     canvas.toBlob(blob=>{
@@ -115,7 +129,12 @@
       setTimeout(()=>URL.revokeObjectURL(url),10000);
     });
   });
-  const load=()=>select(slider && /^#figure-[123]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0);
+  const load=()=>{
+    if(!slider){queue();return}
+    if(location.hash&&!/^#figure-[123]$/.test(location.hash)){queue();return}
+    const value=new URLSearchParams(location.search).get('value');
+    select(location.hash?Number(location.hash.slice(-1))-1:0,value&&/^(100|[0-9]{1,2})$/.test(value)?value:'50');
+  };
   if(slider) window.addEventListener('hashchange',load);
   load();
   if ('ResizeObserver' in window) new ResizeObserver(queue).observe(canvas);

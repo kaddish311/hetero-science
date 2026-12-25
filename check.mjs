@@ -69,6 +69,12 @@ for(const [page,html] of pages){
     references++;
   }
 }
+for(const lang of ['zh','en']){
+  const data=JSON.parse(readFileSync('dist/files/search-'+lang+'.json','utf8'));
+  assert.equal(Object.keys(data).length,pages.size/2-2);
+  assert(data['research/numerics/'].includes(lang==='zh'?'中心差分':'centered differences'));
+  if(lang==='en')assert(!/\p{Script=Han}/u.test(JSON.stringify(data)));
+}
 const csv = readFileSync('dist/files/heat.csv','utf8').trim().split(/\r?\n/).slice(1).map(s=>s.split(',').map(Number));
 const mtx = readFileSync('dist/files/heat.mtx','utf8').trim().split(/\r?\n/).filter(s=>!s.startsWith('%')).map(s=>s.split(' ').map(Number));
 assert.deepEqual(mtx.shift(),[256,256,1216]);

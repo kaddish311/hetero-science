@@ -67,11 +67,11 @@ const entries=sections.flatMap(s=>[
         {registration.link&&t(registration.number)&&<a href={registration.link} rel="noopener" target="_blank">{t(registration.number)}</a>}
       </div>
     </footer>
-    <dialog aria-label={search}>
-      <div class="input"><Icon icon="search" size={22}/><input type="search" aria-label={search} autocomplete="off" placeholder={t(['搜索栏目、工具或研究方向','Search topics, tools and pages'])}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
+    <dialog aria-label={search} data-index={href('zh','files/search-'+lang+'.json')}>
+      <div class="input"><Icon icon="search" size={22}/><input type="search" aria-label={search} autocomplete="off" placeholder={t(['搜索栏目、工具或正文','Search pages, tools and text'])}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
       <div class="results">
-        {entries.map(({item,parent})=><a href={href(lang,item.path)} data-terms={articles[item.path]?.terms?t(articles[item.path].terms):undefined}><span>{t(item.label)}</span><small>{parent}</small></a>)}
-        <p role="status" hidden>{t(['没有匹配的栏目','No matching sections'])}</p>
+        {entries.map(({item,parent})=><a href={href(lang,item.path)} data-article={!('children' in item)&&articles[item.path]?item.path:undefined} data-terms={!('children' in item)&&articles[item.path]?.terms?t(articles[item.path].terms):undefined}><span>{t(item.label)}</span><small>{parent}</small></a>)}
+        <p role="status" hidden>{t(['未找到相关内容','No matching results'])}</p>
       </div>
     </dialog>
     <script>
