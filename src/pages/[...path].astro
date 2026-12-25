@@ -20,12 +20,12 @@ const group=groups.find(g=>g.topics.some(topic=>topic.path===page.path));
 <Layout {lang} {page} {section}>
   {!section ? <Home {lang}/> : <>
     <div class="mast"><div class="wrap">
-      <div class="crumbs" aria-label={t(['当前位置','Breadcrumb'])}>
+      <nav class="crumbs" aria-label={t(['当前位置','Breadcrumb'])}>
         <a href={href(lang)}>{t(['首页','Home'])}</a>
         {page.path!==section.path && <a href={href(lang,section.path)}>{t(section.label)}</a>}
         {group && <a href={href(lang,'#'+group.id)}>{t(group.label)}</a>}
-        <span>{t(page.path===section.path?section.label:page.label)}</span>
-      </div>
+        <span aria-current="page">{t(page.path===section.path?section.label:page.label)}</span>
+      </nav>
       <div class="section-title">{t(section.label)}</div>
     </div></div>
     <Section {lang} {page} {section}/>

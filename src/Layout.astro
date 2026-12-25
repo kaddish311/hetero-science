@@ -49,7 +49,7 @@ const entries=sections.flatMap(s=>[
         </nav>
         <div class="tools">
           <button id="search" aria-haspopup="dialog" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
-          <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['切换到英文','Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
+          <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['EN · 切换到英文','ZH · Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
           <a class="plain-jump" href="#sections">{t(['导航','Menu'])}</a>
           <button id="menu" aria-controls="nav" aria-expanded="false" aria-label={t(['切换导航','Toggle navigation'])}><Icon icon="menu"/><Icon icon="close"/></button>
         </div>
@@ -84,7 +84,7 @@ const entries=sections.flatMap(s=>[
       </div>
     </footer>
     <dialog aria-label={search}>
-      <div class="input"><Icon icon="search" size={22}/><input type="search" autocomplete="off" placeholder={t(['搜索栏目或研究方向','Search sections and research topics'])} aria-label={search}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
+      <div class="input"><Icon icon="search" size={22}/><input type="search" aria-label={search} autocomplete="off" placeholder={t(['搜索栏目或研究方向','Search sections and research topics'])}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
       <div class="results">
         {entries.map(({item,parent})=><a href={href(lang,item.path)}>{t(item.label)}<small>{parent}</small></a>)}
         <p role="status" hidden>{t(['没有匹配的栏目','No matching sections'])}</p>

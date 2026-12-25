@@ -26,6 +26,11 @@ for(const [page,html] of pages){
   }else{
     assert.equal((html.match(/<h1\b/g)||[]).length,1,page);
     assert(html.includes('id="language" href="'+alternate+'"'),page);
+    const langSwitch = html.match(/<a id="language"[^>]*aria-label="([^"]+)"/)?.[1];
+    assert(langSwitch?.startsWith(en?'ZH':'EN'),'Language switch name: '+page);
+    const searchField = html.match(/<input type="search"[^>]*>/)?.[0];
+    assert.equal(searchField?.match(/aria-label="[^"]+"/g)?.length,1,'Search input name: '+page);
+    if(local)assert(html.includes('<nav class="crumbs" aria-label="'),'Breadcrumb: '+page);
     assert(!html.includes('研究总览')&&!html.includes('Research overview'),page);
     const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] || '';
     assert.equal((footer.match(/role="tab"/g)||[]).length,4,page);

@@ -8,13 +8,14 @@ button{padding:0;background:none;border:0;color:inherit;cursor:pointer;font:inhe
 button,a{transition:color .2s,background-color .2s,border-color .2s}
 button,header a,footer a,.actions a{display:inline-flex;align-items:center;gap:8px}
 a:hover,button:hover{color:var(--blue)}
-:focus-visible{outline:3px solid #00adbc;outline-offset:4px}
+:focus-visible{outline:3px solid #00778b;outline-offset:3px;border-radius:3px}
+:is(.hero,.mast,.foot,.registration) :focus-visible{outline-color:var(--aqua)}
 [hidden]{display:none!important}
 .skip{position:absolute;z-index:9;top:-80px;background:white;padding:12px}
 .skip:focus{top:0}
 .wrap{width:min(89%,1320px);margin-inline:auto}
 header{position:relative;z-index:3;background:white;border-bottom:1px solid #e5ecf6}
-.bar,.foot,nav,.tools,.actions,.controls,.input,.tabs{display:flex;align-items:center}
+.bar,.foot,#nav,.tools,.actions,.controls,.input,.tabs{display:flex;align-items:center}
 .bar{height:82px;gap:clamp(14px,2vw,42px)}
 .brand{font-size:clamp(20px,1.6vw,26px);font-weight:750;letter-spacing:.025em;white-space:nowrap;color:#0a305c}
 h1,h2,h3{line-height:1.36;letter-spacing:.01em}
@@ -52,7 +53,7 @@ html[lang=en]{font-family:"Segoe UI",Arial,sans-serif}
 .actions{gap:32px;margin-top:32px;font-size:16px;font-weight:600}
 .actions a{height:48px;gap:18px}
 .btn{background:#2368eb;color:white;padding:0 24px;border-radius:6px}
-.btn:hover{background:#3881fc;color:#fff}
+.btn:hover{background:#1454ce;color:#fff}
 .actions .more:hover,.crumbs a:hover{color:var(--aqua)}
 .block{padding-block:clamp(38px,3.7vw,64px) clamp(54px,4.7vw,76px)}
 .block h2{font-size:clamp(28px,2.15vw,38px);margin-bottom:clamp(25px,2.2vw,40px)}
@@ -104,7 +105,6 @@ article h2{font-size:19px;font-weight:600;padding:22px 0;border-bottom:1px solid
 input[type=range]{flex:1;min-height:36px;min-width:50px;accent-color:var(--blue);margin:0}
 footer{background:var(--navy);color:#d5e5fc}
 #outputs{scroll-margin-top:8px}
-:focus-visible{border-radius:3px}
 html:has(dialog[open]){overflow:hidden}
 html{scrollbar-gutter:stable}
 @media(hover:none){.topic-link:hover,.output-link:hover{transform:none}}
@@ -134,6 +134,7 @@ footer .foot .brand{font-size:17px;color:white;margin-right:auto;max-width:none}
 dialog{padding:0;border:none;border-radius:12px;width:min(92%,620px);margin:12vh auto auto;color:var(--ink)}
 dialog::backdrop{background:#031630a8}
 .input{padding:16px 24px;gap:14px;border-bottom:1px solid var(--line)}
+.input button{min-width:38px;min-height:40px;justify-content:center}
 .input input{flex:1;min-width:0;font:inherit;border:none;outline:0;line-height:2}
 .input:focus-within{border-bottom-color:var(--blue)}
 .results{max-height:55vh;overflow:auto;padding:10px}
@@ -156,7 +157,7 @@ dialog::backdrop{background:#031630a8}
  .tools{gap:4px}
 }
 @media(max-width:990px){
- .bar{height:72px}.tools{margin-left:auto}#menu{display:flex;margin-left:8px}
+ .bar{height:72px}.tools{margin-left:auto}.tools button,#language{min-width:42px;min-height:42px;justify-content:center}#menu{display:flex;margin-left:8px}
  #nav{display:none}
  #nav.open{display:block;position:absolute;top:100%;left:0;background:white;width:100%;height:auto;max-height:75vh;overflow:auto;padding:0 5% 18px;box-shadow:0 14px 22px #09254c22;overscroll-behavior:contain}
  .menu-group,.primary{height:auto}
@@ -190,7 +191,7 @@ dialog::backdrop{background:#031630a8}
 @media(max-width:700px){
  .wrap{width:89%}.bar{height:66px;gap:6px}.brand{font-size:clamp(15px,4.45vw,21px)}
  :lang(en) header .brand{font-size:clamp(12px,3.6vw,17px);max-width:260px}
- .tools{gap:3px}#menu{margin-left:1px}#language{padding:7px 6px;font-size:13px;border:0}#language svg{display:none}
+ .tools{gap:1px}.tools button,#language{min-width:40px}#menu{margin-left:0}#language{padding:7px 6px;font-size:13px;border:0}#language svg{display:none}
  .front{min-height:0;display:block;padding-bottom:clamp(160px,42vw,230px)}
  .copy{padding:40px 0 0}
  .copy h1{font-size:clamp(24px,8vw,43px);letter-spacing:0}
@@ -219,7 +220,7 @@ dialog::backdrop{background:#031630a8}
  .input{padding:12px 16px}
 }
 @media(max-width:365px){
- .wrap{width:92%}.tools button{min-width:27px}.foot{gap:8px}.actions{gap:14px}
+ .wrap{width:92%}.tools button,#language{min-width:36px}.foot{gap:8px}.actions{gap:14px}
  .tabs,.controls{gap:8px;font-size:13px}.text-tabs button{font-size:12px}
  .topic-link,.output-link,.results-grid .output-link:nth-child(n+4){grid-template-columns:52px minmax(0,1fr) 18px;gap:10px}
  :lang(en) .topic-link{font-size:16px}
