@@ -3,7 +3,6 @@ import {pages, sectionOf, groups, translate, href} from '../content';
 import type {Lang, Link} from '../content';
 import Layout from '../Layout.astro';
 import Home from '../views/Home.astro';
-import Research from '../views/Research.astro';
 import Section from '../views/Section.astro';
 
 export function getStaticPaths(){
@@ -24,11 +23,11 @@ const group=groups.find(g=>g.topics.some(topic=>topic.path===page.path));
       <div class="crumbs" aria-label={t(['当前位置','Breadcrumb'])}>
         <a href={href(lang)}>{t(['首页','Home'])}</a>
         {page.path!==section.path && <a href={href(lang,section.path)}>{t(section.label)}</a>}
-        {group && <a href={href(lang,'research/#'+group.id)}>{t(group.label)}</a>}
+        {group && <a href={href(lang,'#'+group.id)}>{t(group.label)}</a>}
         <span>{t(page.path===section.path?section.label:page.label)}</span>
       </div>
-      {page.path==='research/'?<h1>{t(section.label)}</h1>:<div class="section-title">{t(section.label)}</div>}
+      <div class="section-title">{t(section.label)}</div>
     </div></div>
-    {page.path==='research/' ? <Research {lang}/> : <Section {lang} {page} {section}/>}
+    <Section {lang} {page} {section}/>
   </>}
 </Layout>

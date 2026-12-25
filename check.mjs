@@ -1,32 +1,64 @@
-import {readFileSync, readdirSync, existsSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
+import assert from 'node:assert/strict';
+
 const base = (process.env.SITE_BASE || '/hetero-science/').replace(/\/$/, '') + '/';
-const pages = readdirSync('dist',{recursive:true}).filter(p=>p.endsWith('.html'));
-const paths = pages.map(p=>p.replaceAll('\\','/'));
-const chinese = paths.filter(path=>!path.startsWith('en/'));
-if(chinese.length<27||pages.length!==chinese.length*2||chinese.some(p=>!paths.includes('en/'+p))) throw Error('Missing translated page');
-let n=0;
-for(const page of pages){
-  const html=readFileSync(join('dist',page),'utf8');
-  const pathName=page.replaceAll('\\','/').replace(/index\.html$/,'');
-  const english=pathName.startsWith('en/');
-  const alternate=base+(english?pathName.slice(3):'en/'+pathName);
-  if((html.match(/<h1\b/g)||[]).length!==1 || !html.includes('<html lang="'+(english?'en':'zh-CN')+'"')) throw Error(page);
-  if(!html.includes('id="language" href="'+alternate+'"')) throw Error('Language switch: '+page);
-  if(english && /\p{Script=Han}/u.test(html)) throw Error('Untranslated text: '+page);
-  if(['','en/','research/','en/research/'].includes(pathName)){
-    const cards=[...html.matchAll(/class="topic-link" href="([^"]+)"[^>]*>\s*<svg[^>]*data-topic="([^"]+)"/g)];
-    if(cards.length!==6 || new Set(cards.map(c=>c[2])).size!==6 || cards.some(([,link,id])=>!link.endsWith('/research/'+id+'/'))) throw Error('Topic icons: '+page);
+const site = process.env.SITE_ORIGIN || 'https://kaddish311.github.io';
+const files = new Set(readdirSync('dist',{recursive:true}).map(p=>p.replaceAll('\\','/')));
+const pages = new Map([...files].filter(p=>p.endsWith('.html')).map(p=>[p,readFileSync(join('dist',p),'utf8')]));
+const slugs = ['systems','parallel','models'];
+const outputPaths = {papers:'', projects:'projects/', package:'software/', patents:'patents/', awards:'awards/'};
+let references=0, redirects=0;
+assert(pages.size>=54, 'Missing site routes');
+for(const [page,html] of pages){
+  const route=page.replace(/index\.html$/,'');
+  const en=route.startsWith('en/');
+  const root=base+(en?'en/':'');
+  const local=en?route.slice(3):route;
+  const alternate=base+(en?'':'en/')+local;
+  assert(pages.has(alternate.slice(base.length)+'index.html'),'Missing translation: '+page);
+  assert(html.includes('<html lang="'+(en?'en':'zh-CN')+'"'),page);
+  if(en)assert(!/\p{Script=Han}/u.test(html),'Unexpected Chinese text: '+page);
+  if(local==='research/'){
+    redirects++;
+    assert(html.includes('location.replace(')&&html.includes('0;url='+root+'#research"'),page);
+    for(const slug of slugs)assert(html.includes('"#'+slug+'"'),page);
+  }else{
+    assert.equal((html.match(/<h1\b/g)||[]).length,1,page);
+    assert(html.includes('id="language" href="'+alternate+'"'),page);
+    assert(!html.includes('研究总览')&&!html.includes('Research overview'),page);
+    const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] || '';
+    assert.equal((footer.match(/role="tab"/g)||[]).length,4,page);
+    assert.equal((footer.match(/role="tabpanel"/g)||[]).length,4,page);
+    assert(!footer.includes(root+'research/')&&!footer.includes(root+'results/'),page);
+    assert(footer.includes('id="registration"'),page);
+    const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(ids).size,ids.length,'Duplicate ID: '+page);
+    for(const [,id] of html.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g))assert(ids.includes(id),'Missing ID: '+id);
+  }
+  if(local===''){
+    const cards=[...html.matchAll(/class="(topic|output)-link" href="([^"]+)"[^>]*>\s*<svg[^>]*data-topic="([^"]+)"/g)];
+    assert.equal(cards.filter(m=>m[1]==='topic').length,6,page);
+    assert.equal(cards.filter(m=>m[1]==='output').length,5,page);
+    assert.equal(new Set(cards.map(m=>m[3])).size,11,page);
+    for(const [,type,path,id] of cards){
+      const expected=type==='topic'?'research/'+id+'/':'results/'+outputPaths[id];
+      assert.equal(path,root+expected);
+      assert(pages.get(path.slice(base.length)+'index.html')?.includes('data-topic="'+id+'"'),path);
+    }
   }
   for(const [,attr] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)){
-    if(/^(https?:|mailto:|data:)/.test(attr))continue;
-    const u=new URL(attr,'https://test.invalid'+base+page.replaceAll('\\','/'));
+    if(/^(mailto:|data:)/.test(attr))continue;
+    const u=new URL(attr,site+base+page);
+    if(u.origin!==new URL(site).origin)continue;
+    assert(u.pathname.startsWith(base),page+' → '+attr);
     let path=u.pathname.slice(base.length);
     if(!path||path.endsWith('/'))path+='index.html';
-    const file=join('dist',path);
-    if(!u.pathname.startsWith(base)||!existsSync(file)) throw Error(page+' → '+attr);
-    if(u.hash&&!/^#figure-[123]$/.test(u.hash)&&!readFileSync(file,'utf8').includes('id="'+u.hash.slice(1)+'"'))throw Error(page+' → '+attr);
-    n++;
+    assert(files.has(path),page+' → '+attr);
+    assert(!/^(en\/)?research\/index\.html$/.test(path),'Obsolete overview link: '+page);
+    if(u.hash)assert(pages.get(path)?.includes('id="'+u.hash.slice(1)+'"'),page+' → '+attr);
+    references++;
   }
 }
-console.log('Checked '+pages.length+' HTML pages and '+n+' internal references');
+assert.equal(redirects,2);
+console.log('Verified '+(pages.size-redirects)+' pages, '+redirects+' legacy redirects and '+references+' internal references');

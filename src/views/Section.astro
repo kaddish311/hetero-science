@@ -13,7 +13,7 @@ const t=translate(lang);
 ---
 <div class="wrap inner">
   <aside aria-label={t(section.label)}>
-    {page.icon?<Topic {lang} {page}/>:section.children.map(child=>
+    {section.path==='#research'?<Topic {lang} {page}/>:section.children.map(child=>
       <a href={href(lang,child.path)} aria-current={child.path===page.path?'page':undefined}>{t(child.label)}</a>)}
   </aside>
   <article>

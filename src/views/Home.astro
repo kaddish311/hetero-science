@@ -12,15 +12,10 @@ const t=translate(lang);
       <h1>{t(team)}</h1>
       <div class="actions">
         <a class="btn" href="#research">{t(['研究方向','Research'])}<Icon icon="down" size={18}/></a>
-        <a class="more" href={href(lang,'people/')}>{t(['团队成员','Our People'])}<Icon size={18}/></a>
+        <a class="more" href="#outputs">{t(['科研成果','Research Outputs'])}<Icon icon="down" size={18}/></a>
       </div>
     </div>
   </div>
 </section>
-<section class="wrap block" id="research">
-  <div class="heading"><h2>{t(['研究方向','Research'])}</h2>
-    <a href={href(lang,'research/')}>{t(['研究总览','Research overview'])}<Icon size={18}/></a>
-  </div>
-  <Cards lang={lang} compact/>
-</section>
+<Cards {lang}/>
 <script is:inline src={href('zh','field.js')} defer></script>

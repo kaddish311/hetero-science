@@ -1,5 +1,5 @@
 ---
-import {team,repo,home,sections,groups,href,translate} from './content';
+import {team,repo,home,sections,groups,href,translate,textMenus,registration} from './content';
 import type {Lang,Link,Menu} from './content';
 import Icon from './Icon.astro';
 import './style.css';
@@ -9,11 +9,12 @@ const alt=lang==='zh'?'en':'zh';
 const t=translate(lang);
 const brand=t(team);
 const path=page.path;
+const footerIndex=Math.max(0,textMenus.findIndex(m=>m.path===section?.path));
 const search=t(['站内搜索','Search']);
 const entries=sections.flatMap(s=>[
   {item:s,parent:t(home.label)},
   ...s.children.map(item=>({item,parent:t(s.label)})),
-  ...(s.path==='research/'?groups.flatMap(g=>g.topics.map(item=>({item,parent:t(g.label)}))):[])
+  ...(s.path==='#research'?groups.flatMap(g=>g.topics.map(item=>({item,parent:t(g.label)}))):[])
 ]);
 ---
 <!doctype html>
@@ -34,33 +35,52 @@ const entries=sections.flatMap(s=>[
         <a class="brand" href={href(lang)}>{brand}</a>
         <nav id="nav" aria-label={t(['主导航','Main navigation'])}>
           <a class="primary" aria-current={!path?'page':undefined} href={href(lang)}>{t(home.label)}</a>
-          {sections.map((s,i)=><div class="menu-group">
-            <a class="primary" href={href(lang,s.path)} aria-current={s.path===section?.path?(s.path===path?'page':'location'):undefined}>{t(s.label)}</a>
-            <button class="expand" aria-label={t(s.label)+t(['子菜单',' submenu'])} aria-controls={'sub'+i} aria-expanded="false"><Icon icon="right" size={13}/></button>
-            <div class="sub" id={'sub'+i} hidden>
-              {s.children.map(c=><a href={href(lang,c.path)}>{t(c.label)}</a>)}
-            </div>
-          </div>)}
+          {sections.map((s,i)=>s.path.startsWith('#')?
+            <a class="primary" href={href(lang,s.path)} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</a>:
+            <div class="menu-group">
+              <a class="plain-link primary" href={href(lang,s.path)}>{t(s.label)}</a>
+              <button class="primary expand" aria-label={t(s.label)} aria-expanded="false" aria-controls={'sub'+i} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</button>
+              <div class="sub" id={'sub'+i} hidden>
+                <div class="wrap sub-links">
+                  {s.children.map(c=><a href={href(lang,c.path)} aria-current={c.path===path?'page':undefined}>{t(c.label)}</a>)}
+                </div>
+              </div>
+            </div>)}
         </nav>
         <div class="tools">
-          <button id="search" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
+          <button id="search" aria-haspopup="dialog" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
           <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['切换到英文','Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
+          <a class="plain-jump" href="#sections">{t(['导航','Menu'])}</a>
           <button id="menu" aria-controls="nav" aria-expanded="false" aria-label={t(['切换导航','Toggle navigation'])}><Icon icon="menu"/><Icon icon="close"/></button>
         </div>
       </div>
     </header>
     <main id="main"><slot/></main>
     <footer>
-      <div class="wrap sitemap">
-        {sections.map(s=><div><a href={href(lang,s.path)}>{t(s.label)}</a>
-          {s.children.map(c=><a href={href(lang,c.path)}>{t(c.label)}</a>)}
-        </div>)}
+      <div class="bottom-nav" id="sections">
+        <div class="wrap">
+          <div class="plain-links">
+            {textMenus.map(s=><div>
+              <strong>{t(s.label)}</strong>
+              {s.children.map(c=><a href={href(lang,c.path)}>{t(c.label)}</a>)}
+            </div>)}
+          </div>
+          <div class="text-tabs" role="tablist" aria-label={t(['页脚导航','Footer navigation'])}>
+            {textMenus.map((s,i)=><button type="button" role="tab" id={'tab-'+i} aria-controls={'links-'+i} aria-selected={footerIndex===i?'true':'false'} tabindex={footerIndex===i?0:-1}>{t(s.label)}</button>)}
+          </div>
+          {textMenus.map((s,i)=><div class="text-links" role="tabpanel" aria-labelledby={'tab-'+i} id={'links-'+i} hidden={i!==footerIndex}>
+            {s.children.map(c=><a href={href(lang,c.path)} aria-current={c.path===path?'page':undefined}>{t(c.label)}</a>)}
+          </div>)}
+        </div>
       </div>
       <div class="wrap foot">
         <a href={href(lang)} class="brand">{brand}</a>
         <a href={repo} target="_blank" rel="noopener">{t(['网站源码','Source code'])}<Icon icon="diagonal" size={14}/></a>
         <a href={repo+'/issues'} target="_blank" rel="noopener">{t(['网站反馈','Feedback'])}<Icon icon="diagonal" size={14}/></a>
         <a href="#top">{t(['返回顶部','Back to top'])}<Icon icon="up" size={16}/></a>
+      </div>
+      <div class="wrap registration" id="registration">
+        {registration.link&&t(registration.number)&&<a href={registration.link} rel="noopener" target="_blank">{t(registration.number)}</a>}
       </div>
     </footer>
     <dialog aria-label={search}>
@@ -71,51 +91,7 @@ const entries=sections.flatMap(s=>[
       </div>
     </dialog>
     <script>
-      const menu=document.querySelector<HTMLButtonElement>('#menu')!;
-      const nav=document.querySelector('#nav')!;
-      const toggles=Array.from(nav.querySelectorAll<HTMLButtonElement>('.expand'));
-      const alternate=document.querySelector<HTMLAnchorElement>('#language')!;
-      const syncHash=()=>alternate.hash=location.hash;
-      syncHash();
-      window.addEventListener('hashchange',syncHash);
-      function expand(current?:HTMLButtonElement){
-        for(const b of toggles){
-          const visible=b===current && b.getAttribute('aria-expanded')!=='true';
-          b.setAttribute('aria-expanded',String(visible));
-          document.getElementById(b.getAttribute('aria-controls')!)!.hidden=!visible;
-        }
-      }
-      function toggle(open=false){
-        expand();
-        menu.setAttribute('aria-expanded',String(open));
-        nav.classList.toggle('open',open);
-      }
-      for(const b of toggles)b.onclick=()=>expand(b);
-      menu.onclick=()=>toggle(!nav.classList.contains('open'));
-      document.addEventListener('click',e=>{
-        const el=e.target as Element;
-        if(!el.closest('#nav,#menu') || el.closest('a')) toggle();
-      });
-      document.addEventListener('focusin',e=>{
-        if(!(e.target as Element).closest('header'))toggle();
-      });
-      document.addEventListener('keydown',e=>{
-        if(e.key!=='Escape')return;
-        const current=toggles.find(b=>b.getAttribute('aria-expanded')==='true');
-        if(current){expand();current.focus()}
-        else if(nav.classList.contains('open')){toggle();menu.focus()}
-      });
-      window.addEventListener('resize',()=>toggle());
-      const dialog=document.querySelector('dialog')!, input=dialog.querySelector('input')!;
-      const items=Array.from(dialog.querySelectorAll('a'));
-      input.oninput=()=>{
-        const q=input.value.trim().toLowerCase();
-        for(const a of items)a.hidden=!a.textContent?.toLowerCase().includes(q);
-        dialog.querySelector('p')!.hidden=items.some(a=>!a.hidden);
-      };
-      document.querySelector<HTMLButtonElement>('#search')!.onclick=()=>{toggle();dialog.showModal();input.focus();input.select()};
-      dialog.onclick=e=>{if(e.target===dialog||(e.target as Element).closest('button,a'))dialog.close()};
-      input.onkeydown=e=>{if(e.key==='Enter')items.find(a=>!a.hidden)?.click()};
+      import './navigation';
     </script>
   </body>
 </html>

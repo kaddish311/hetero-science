@@ -1,6 +1,8 @@
 export type Lang = 'zh' | 'en';
 export type Label = [string, string];
 export const team:Label = ['异构超级科学智算团队', 'Heterogeneous Supercomputing and Scientific AI Group'];
+// Keep the footer space empty until an approved registration is available.
+export const registration: {number:Label; link:string} = {number:['',''],link:''};
 export const repo = 'https://github.com/kaddish311/hetero-science';
 export const href = (lang:Lang, path='') =>
   import.meta.env.BASE_URL.replace(/\/$/,'') + '/' + (lang==='en'?'en/':'') + path;
@@ -32,14 +34,14 @@ export const sections:Menu[] = [
     item('about/facilities/','科研平台','Facilities'),
     item('about/history/','发展历程','History')
   ]},
-  {...item('research/','研究方向','Research'), children:
-    groups.map(g=>({path:'research/#'+g.id,label:g.label}))},
-  {...item('results/','科研成果','Research Outputs'), children:[
-    item('results/','学术论文','Publications'),
-    item('results/projects/','科研项目','Projects'),
-    item('results/software/','科研软件','Software'),
-    item('results/patents/','发明专利','Patents'),
-    item('results/awards/','荣誉奖项','Awards')
+  {...item('#research','研究方向','Research'), children:
+    groups.map(g=>({path:'#'+g.id,label:g.label}))},
+  {...item('#outputs','科研成果','Research Outputs'), children:[
+    item('results/','学术论文','Publications','papers'),
+    item('results/projects/','科研项目','Projects','projects'),
+    item('results/software/','科研软件','Software','package'),
+    item('results/patents/','发明专利','Patents','patents'),
+    item('results/awards/','荣誉奖项','Awards','awards')
   ]},
   {...item('news/','新闻动态','News'), children:[
     item('news/','团队新闻','Group News'),
@@ -58,12 +60,14 @@ export const sections:Menu[] = [
     item('connect/contact/','联系我们','Contact')
   ]}
 ];
+export const textMenus=sections.filter(s=>!s.path.startsWith('#'));
+export const outputs=sections.find(s=>s.path==='#outputs')!;
 export const home = item('','首页','Home');
 export const topics=groups.flatMap(group=>group.topics);
-export const pages:Link[]=[home,...sections.flatMap(s=>s.path==='research/'?[s,...topics]:s.children)];
+export const pages:Link[]=[home,...sections.flatMap(s=>s.path==='#research'?topics:s.children)];
 export function sectionOf(path:string) {
   return sections.find(s=>s.path===path || s.children.some(c=>c.path===path) ||
-    (s.path==='research/'&&path.startsWith('research/')));
+    (s.path==='#research'&&path.startsWith('research/')));
 }
 export const roles:Label[]=[
   ['团队负责人','Group Leaders'],['教师与研究人员','Faculty and Researchers'],

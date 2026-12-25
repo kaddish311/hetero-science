@@ -51,4 +51,45 @@ const matrix=[[0,1,5],[0,1,2],[1,2,3],[2,3,4],[3,4,5],[0,4,5]];
     {count(3).map(i=><path d={`M49 28L68 ${14+i*25} 94 27M49 50L68 ${14+i*25} 94 52`} stroke-width="1.8"/>)}
     {[[68,14],[68,39],[68,64],[94,27],[94,52]].map(([x,y])=><circle cx={x} cy={y} r="5.5" fill={sky}/>)}
   </>}
+  {id==='papers'&&<>
+    <path d="M17 11h47v57H17z" fill={sky} transform="rotate(-10 41 40)"/>
+    <path d="M30 5h38l15 15v54H30Z" fill="white"/>
+    <path d="M68 5v15h15M39 18h18M39 26h28" stroke-width="3"/>
+    <path d="M39 34h16v19H39z" fill={mint} stroke={cyan}/>
+    <path d="M62 35h12m-12 8h12m-12 8h12M39 60h35M39 67h26"/>
+  </>}
+  {id==='projects'&&<>
+    <rect x="9" y="10" width="86" height="60" rx="6" fill={sky}/>
+    <path d="M9 24h86M22 5v11M82 5v11" stroke-width="3"/>
+    <path d="M17 34h10m-10 12h10m-10 12h10" stroke-width="3"/>
+    <path d="M47 35v11h21v12" stroke-dasharray="3 4"/>
+    <rect x="34" y="31" width="21" height="7" rx="2" fill={blue}/>
+    <rect x="48" y="43" width="25" height="7" rx="2" fill={mint} stroke={cyan}/>
+    <rect x="66" y="55" width="20" height="7" rx="2" fill={blue}/>
+  </>}
+  {id==='package'&&<>
+    <path d="M14 22 52 5l38 17v36L52 75 14 58Z" fill={sky}/>
+    <path d="M52 39 14 22 52 5l38 17Z" fill="white"/>
+    <path d="M52 39v36l38-17V22Z" fill={mint} stroke={cyan}/>
+    <path d="m33 14 38 17v12" stroke-width="3"/>
+    <path d="m26 38-6 3 6 8m13-5 6 9-6 2m-4-16-5 16" stroke-width="3"/>
+    <path d="m69 57 12-6" stroke={cyan} stroke-width="3"/>
+  </>}
+  {id==='patents'&&<>
+    <rect x="17" y="6" width="56" height="67" rx="4" fill={sky}/>
+    <path d="M27 17h36M27 56h12M27 63h16"/>
+    <path d="M39 41c0-5-5-5-5-11a10 10 0 0 1 20 0c0 6-5 6-5 11ZM40 46h8m-6 4h4" fill="white"/>
+    <path d="m64 55-5 20 12-6 12 6-5-20" fill={mint} stroke={cyan}/>
+    <circle cx="71" cy="47" r="16" fill="white" stroke={cyan}/>
+    <circle cx="71" cy="47" r="11" fill={mint} stroke={cyan}/>
+    <path d="m65 47 4 4 8-9" stroke={cyan} stroke-width="3"/>
+  </>}
+  {id==='awards'&&<>
+    <path d="M30 17H11q0 23 25 24M74 17h19q0 23-25 24" stroke={cyan} stroke-width="4"/>
+    <path d="M47 46h10v13l9 7H38l9-7Z" fill={sky}/>
+    <path d="M28 10h48c0 26-8 41-24 41S28 36 28 10Z" fill={sky}/>
+    <path d="M25 9h54" stroke-width="4"/>
+    <path d="m52 17 4 8 9 1-7 7 2 9-8-5-8 5 2-9-7-7 9-1Z" fill={mint} stroke={cyan}/>
+    <rect x="31" y="65" width="42" height="8" rx="2" fill={blue}/>
+  </>}
 </svg>

@@ -5,6 +5,6 @@ const {lang,page}=Astro.props;
 const t=translate(lang);
 ---
 {groups.map(g=><div class="subgroup">
-  <a class="grouplink" href={href(lang,'research/#'+g.id)}>{t(g.label)}<Icon icon="right" size={14}/></a>
+  <a class="grouplink" href={href(lang,'#'+g.id)}>{t(g.label)}<Icon icon="right" size={14}/></a>
   {g.topics.map(topic=><a href={href(lang,topic.path)} aria-current={topic.path===page.path?'page':undefined}>{t(topic.label)}</a>)}
 </div>)}

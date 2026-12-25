@@ -5,5 +5,7 @@ export default defineConfig({
   base: process.env.SITE_BASE || '/hetero-science/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  // Share the navigation bundle across every page and both locales.
+  vite: { build: { assetsInlineLimit: 0 } },
   build: { inlineStylesheets: 'never' }
 });

@@ -3,14 +3,20 @@
   const canvas = document.querySelector('canvas[data-field]');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   const slider = document.querySelector('#parameter');
   const slides = Array.from(document.querySelectorAll('[data-slide]'));
-  let current = 0, frame;
+  let current = 0, frame, lastDraw;
   const {sin,cos,exp,hypot,PI} = Math;
   function draw(){
     const w=canvas.clientWidth, h=canvas.clientHeight;
     if (!w || !h) return;
-    const d=Math.min(2,Math.max(1.35,window.devicePixelRatio));
+    // Cap pixel cost on 4K and high-density displays.
+    const d=Math.min(2,Math.max(1.35,window.devicePixelRatio || 1),Math.sqrt(4000000/(w*h)));
+    // ResizeObserver can fire immediately after the initial paint.
+    const key=[w,h,d,current,slider?.value].join(':');
+    if(lastDraw===key)return;
+    lastDraw=key;
     canvas.width=w*d;canvas.height=h*d;
     ctx.scale(d,d);
     const a = slider ? Number(slider.value)/100 : .5;
@@ -20,9 +26,9 @@
     const ripple = (u,v)=>cos((5+10*a)*hypot(u,v))*exp(-(u*u+v*v)/2);
     const f=[wave,gaussian,ripple][current];
     const lab=!!slider, mobile=w/h<1.1;
-    const sx=h*(lab?.405:mobile?.44:.515), cx=w*(lab?.5:mobile?.55:.782);
-    const sy=h*(current===0?.255:.293);
-    const mid=h*(current===0?.565:.615);
+    const sx=h*(lab ? .405 : mobile ? .44 : .515), cx=w*(lab ? .5 : mobile ? .55 : .782);
+    const sy=h*(current===0 ? .255 : .293);
+    const mid=h*(current===0 ? .565 : .615);
     let seed=43;
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
     const dust=(n)=>{
@@ -40,11 +46,10 @@
     let last=[];
     for(let i=0;i<=rows;i++){
       const t=i/rows, v=(t-.5)*4.65, row=[];
-      ctx.beginPath();
       for(let j=0;j<=(w+step)/step;j++){
         const x=j*step, u=(x-cx)/sx-.34*v, z=f(u,v);
         const y=mid+v*h*.173-z*sy-u*h*.038;
-        row.push({x,y,z});ctx.lineTo(x,y);
+        row.push({x,y});
       }
       const line=new Path2D();
       const ink=ctx.createLinearGradient(0,0,0,h);
@@ -65,7 +70,7 @@
         ctx.lineWidth=.35;ctx.globalAlpha=.68;ctx.stroke();ctx.globalAlpha=1;
       }
       for(let j=i%2;j<row.length;j+=2){
-        const {x,y,z}=row[j], bright=rand();
+        const {x,y}=row[j], bright=rand();
         ctx.fillStyle=y<h*.44?'#affffa':y<h*.68?'#64cfff':'#308bff';
         ctx.globalAlpha=br*(.25+.75*bright);
         ctx.beginPath();ctx.arc(x,y,.52+.65*bright+(bright>.976?1.1:0),0,PI*2);ctx.fill();
@@ -100,5 +105,6 @@
   const load=()=>select(slider && /^#figure-[123]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0);
   if(slider) window.addEventListener('hashchange',load);
   load();
-  new ResizeObserver(queue).observe(canvas);
+  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(canvas);
+  else window.addEventListener('resize',queue);
 })();

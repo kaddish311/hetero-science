@@ -1,18 +1,32 @@
 ---
-import {groups,href,translate} from './content';
+import {groups,outputs,href,translate} from './content';
 import Drawing from './Drawing.astro';
 import Icon from './Icon.astro';
-const {lang,compact=false}=Astro.props;
+const {lang}=Astro.props;
 const t=translate(lang);
-const Level=compact?'h3':'h2';
 ---
-<div class:list={['directory',{compact}]}>
-  {groups.map(g=><section class="cluster" id={g.id}>
-    <Level>{t(g.label)}</Level>
-    {g.topics.map(topic=><a class="topic-link" href={href(lang,topic.path)}>
-      <Drawing id={topic.icon}/>
-      <span>{t(topic.label)}</span>
-      <Icon size={19}/>
-    </a>)}
-  </section>)}
-</div>
+<section class="wrap block" id="research" aria-labelledby="research-heading">
+  <h2 id="research-heading">{t(['研究方向','Research'])}</h2>
+  <div class="directory">
+    {groups.map(g=><section class="cluster" id={g.id}>
+      <h3>{t(g.label)}</h3>
+      {g.topics.map(topic=><a class="topic-link" href={href(lang,topic.path)}>
+        <Drawing id={topic.icon}/>
+        <span>{t(topic.label)}</span>
+        <Icon size={21}/>
+      </a>)}
+    </section>)}
+  </div>
+</section>
+<section class="outputs" id="outputs" aria-labelledby="outputs-heading">
+  <div class="wrap block">
+    <h2 id="outputs-heading">{t(outputs.label)}</h2>
+    <div class="results-grid">
+      {outputs.children.map(item=><a class="output-link" href={href(lang,item.path)}>
+        <Drawing id={item.icon}/>
+        <span>{t(item.label)}</span>
+        <Icon size={20}/>
+      </a>)}
+    </div>
+  </div>
+</section>

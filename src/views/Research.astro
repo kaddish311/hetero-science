@@ -1,5 +1,23 @@
 ---
-import Cards from '../Cards.astro';
+import {href,translate,groups} from '../content';
 const {lang}=Astro.props;
+const t=translate(lang);
+const target=href(lang,'#research');
+const hashes=groups.map(g=>'#'+g.id);
 ---
-<section class="wrap block"><Cards lang={lang}/></section>
+<!doctype html>
+<html lang={lang==='zh'?'zh-CN':'en'}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <link rel="canonical" href={new URL(target,Astro.site)}/>
+    <title>{t(['研究方向','Research'])}</title>
+    <script is:inline define:vars={{target,hashes}}>
+      const dest=new URL(target,location.href);
+      if(hashes.includes(location.hash))dest.hash=location.hash;
+      location.replace(dest.href);
+    </script>
+    <noscript><meta http-equiv="refresh" content={'0;url='+target}/></noscript>
+  </head>
+  <body><a href={target}>{t(['研究方向','Research'])}</a></body>
+</html>
