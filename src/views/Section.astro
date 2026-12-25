@@ -1,34 +1,46 @@
 ---
 import {translate,href} from '../content';
-import {records} from '../collections';
+import {articles,profiles} from '../collections';
 import type {Lang,Link,Menu} from '../content';
-import Topic from './Topic.astro';
-import People from './About.astro';
 import Visual from './Visual.astro';
-import Resources from './Resources.astro';
-import Drawing from '../Drawing.astro';
+import Experiment from './Experiment.astro';
+import Icon from '../Icon.astro';
 interface Props {lang:Lang;page:Link;section:Menu}
-const {lang,page,section}=Astro.props;
+const {lang,page}=Astro.props;
 const t=translate(lang);
+const article=articles[page.path];
 ---
-<div class="wrap inner">
-  <aside aria-label={t(section.label)}>
-    {section.path==='#research'?<Topic {lang} {page}/>:section.children.map(child=>
-      <a href={href(lang,child.path)} aria-current={child.path===page.path?'page':undefined}>{t(child.label)}</a>)}
-  </aside>
-  <article>
-    <div class="article-head">
-      {page.icon&&<Drawing id={page.icon}/>}
-      <h1>{t(page.label)}</h1>
-    </div>
-    {page.path==='people/'&&<People {lang}/>}
-    {page.path==='resources/'&&<Resources {lang}/>}
-    {page.path==='visual/'&&<Visual {lang}/>}
-    <div class="entries">
-      {(records[lang][page.path]??[]).map(item=><section>
-        <h2>{item.link?<a href={item.link}>{item.title}</a>:item.title}</h2>
-        {item.text&&<p>{item.text}</p>}
-      </section>)}
-    </div>
-  </article>
-</div>
+<article class="wrap reading">
+  {profiles[page.path]?.map(record=><section class="record">
+    <h2>{t(record.title)}</h2>
+    <p>{t(record.text)}</p>
+    {record.action&&<a class="reference" href={record.action.url}>{t(record.action.label)}<Icon icon="diagonal"/></a>}
+  </section>)}
+  {t(article.intro)&&<p class="lead">{t(article.intro)}</p>}
+  {page.path==='visual/'&&<Visual {lang}/>}
+  {page.path==='results/software/'&&<Experiment {lang}/>}
+  {page.path==='people/'&& !profiles[page.path]?.length && <div class="roster">
+    {([['团队负责人','Group Leaders'],['教师与研究人员','Faculty and Researchers'],['博士研究生','Doctoral Students'],['硕士研究生','Master’s Students'],['本科生','Undergraduate Students'],['毕业成员','Alumni']] as [string,string][]).map(role=><section><h2>{t(role)}</h2></section>)}
+  </div>}
+  {article.rows.length>0&&<div class="entries">
+    {article.rows.map(row=><section class="entry">
+      <h2>{t(row.title)}</h2>
+      <div>
+        <p>{t(row.text)}</p>
+        {row.action&&<a class="reference" href={row.action.url.startsWith('https:')?(lang==='zh'?row.action.url.replace('www.wipo.int/en/','www.wipo.int/zh/'):row.action.url):
+          row.action.url.startsWith('files/')?href('zh',row.action.url):href(lang,row.action.url)}
+          download={row.action.url.startsWith('files/')?true:undefined}>
+          {t(row.action.label)}<Icon icon={row.action.url.startsWith('https:')?'diagonal':row.action.url.startsWith('files/')?'down':'arrow'} size={17}/>
+        </a>}
+      </div>
+    </section>)}
+  </div>}
+</article>
+<style>
+  .roster{display:grid;grid-template-columns:1fr 1fr;gap:28px 5%}
+  .roster h2,.record h2{font-size:19px}
+  .roster section{border-top:1px solid var(--line);padding:20px 0 36px}
+  .record{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+  .record p{margin-top:12px;line-height:1.8}
+  @media(max-width:700px){.roster{grid-template-columns:1fr;gap:12px}.roster section{padding:16px 0}}
+</style>

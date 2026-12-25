@@ -33,8 +33,12 @@ for(const [page,html] of pages){
     if(local)assert(html.includes('<nav class="crumbs" aria-label="'),'Breadcrumb: '+page);
     assert(!html.includes('研究总览')&&!html.includes('Research overview'),page);
     const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] || '';
-    assert.equal((footer.match(/role="tab"/g)||[]).length,4,page);
-    assert.equal((footer.match(/role="tabpanel"/g)||[]).length,4,page);
+    assert(!/tablist|tabpanel|bottom-nav|<nav|<details/.test(footer),'Footer contains a menu: '+page);
+    const header=html.match(/<header>([\s\S]*?)<\/header>/)?.[1]||'';
+    const menus=[...header.matchAll(/<details class="menu-group" name="top-menu">([\s\S]*?)<\/details>/g)];
+    assert.equal(menus.length,4,'Four closed disclosure menus: '+page);
+    assert.deepEqual(menus.map(m=>m[1].match(/<a href=/g)?.length),[4,3,3,4],page);
+    if(local && local!=='people/')assert(/class="lead"[^>]*>[^<]+<\/p>/.test(html),'Missing copy: '+page);
     assert(!footer.includes(root+'research/')&&!footer.includes(root+'results/'),page);
     assert(footer.includes('id="registration"'),page);
     const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
@@ -65,5 +69,16 @@ for(const [page,html] of pages){
     references++;
   }
 }
+const csv = readFileSync('dist/files/heat.csv','utf8').trim().split(/\r?\n/).slice(1).map(s=>s.split(',').map(Number));
+const mtx = readFileSync('dist/files/heat.mtx','utf8').trim().split(/\r?\n/).filter(s=>!s.startsWith('%')).map(s=>s.split(' ').map(Number));
+assert.deepEqual(mtx.shift(),[256,256,1216]);
+assert.equal(csv.length,256);
+assert.equal(mtx.length,1216);
+const residual=csv.map(s=>s[3]);
+for(const [i,j,a] of mtx)residual[i-1]-=a*csv[j-1][4];
+csv.forEach(([id,x,y,b,u,r],i)=>{
+  assert.equal(id,i+1);assert(u>0 && u<0.08 && b>0 && x>0 && x<1 && y>0 && y<1);
+  assert(Math.abs(residual[i]-r)<1e-12,'Inconsistent sample: '+id);
+});
 assert.equal(redirects,2);
 console.log('Verified '+(pages.size-redirects)+' pages, '+redirects+' legacy redirects and '+references+' internal references');

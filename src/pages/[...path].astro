@@ -1,6 +1,7 @@
 ---
 import {pages, sectionOf, groups, translate, href} from '../content';
 import type {Lang, Link} from '../content';
+import Drawing from '../Drawing.astro';
 import Layout from '../Layout.astro';
 import Home from '../views/Home.astro';
 import Section from '../views/Section.astro';
@@ -19,14 +20,14 @@ const group=groups.find(g=>g.topics.some(topic=>topic.path===page.path));
 ---
 <Layout {lang} {page} {section}>
   {!section ? <Home {lang}/> : <>
-    <div class="mast"><div class="wrap">
+    <div class="mast"><div class="wrap reading">
       <nav class="crumbs" aria-label={t(['当前位置','Breadcrumb'])}>
         <a href={href(lang)}>{t(['首页','Home'])}</a>
-        {page.path!==section.path && <a href={href(lang,section.path)}>{t(section.label)}</a>}
+        {section.path.startsWith('#')?<a href={href(lang,section.path)}>{t(section.label)}</a>:<span class="ancestor">{t(section.label)}</span>}
         {group && <a href={href(lang,'#'+group.id)}>{t(group.label)}</a>}
-        <span aria-current="page">{t(page.path===section.path?section.label:page.label)}</span>
+        <span aria-current="page">{t(page.label)}</span>
       </nav>
-      <div class="section-title">{t(section.label)}</div>
+      <div class="title-line"><h1>{t(page.label)}</h1>{page.icon&&<div class="emblem"><Drawing id={page.icon}/></div>}</div>
     </div></div>
     <Section {lang} {page} {section}/>
   </>}

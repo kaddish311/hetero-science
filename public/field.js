@@ -4,6 +4,8 @@
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const explorer=canvas.closest('.lab');
+  if(explorer)explorer.hidden=false;
   const slider = document.querySelector('#parameter');
   const slides = Array.from(document.querySelectorAll('[data-slide]'));
   let current = 0, frame, lastDraw;
@@ -102,6 +104,17 @@
     document.querySelector('output').textContent=slider.value+'%';queue();
   });
   document.querySelector('#reset')?.addEventListener('click',()=>select(current));
+  document.querySelector('#save-plot')?.addEventListener('click',()=>{
+    draw();
+    canvas.toBlob(blob=>{
+      if(!blob)return;
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=url;link.download='surface-'+(current+1)+'-'+slider.value+'.png';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
+    });
+  });
   const load=()=>select(slider && /^#figure-[123]$/.test(location.hash)?Number(location.hash.slice(-1))-1:0);
   if(slider) window.addEventListener('hashchange',load);
   load();

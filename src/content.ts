@@ -60,7 +60,6 @@ export const sections:Menu[] = [
     item('connect/contact/','联系我们','Contact')
   ]}
 ];
-export const textMenus=sections.filter(s=>!s.path.startsWith('#'));
 export const outputs=sections.find(s=>s.path==='#outputs')!;
 export const home = item('','首页','Home');
 export const topics=groups.flatMap(group=>group.topics);
@@ -69,8 +68,3 @@ export function sectionOf(path:string) {
   return sections.find(s=>s.path===path || s.children.some(c=>c.path===path) ||
     (s.path==='#research'&&path.startsWith('research/')));
 }
-export const roles:Label[]=[
-  ['团队负责人','Group Leaders'],['教师与研究人员','Faculty and Researchers'],
-  ['博士研究生','Doctoral Students'],['硕士研究生','Master’s Students'],
-  ['本科生','Undergraduate Students'],['毕业成员','Alumni']
-];

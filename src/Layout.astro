@@ -1,7 +1,8 @@
 ---
-import {team,repo,home,sections,groups,href,translate,textMenus,registration} from './content';
+import {team,repo,home,sections,groups,href,translate,registration} from './content';
 import type {Lang,Link,Menu} from './content';
 import Icon from './Icon.astro';
+import {articles} from './collections';
 import './style.css';
 interface Props {lang:Lang;page:Link;section?:Menu}
 const {lang,page,section}=Astro.props;
@@ -9,7 +10,7 @@ const alt=lang==='zh'?'en':'zh';
 const t=translate(lang);
 const brand=t(team);
 const path=page.path;
-const footerIndex=Math.max(0,textMenus.findIndex(m=>m.path===section?.path));
+const homeLabel=t(['异构计算、并行软件与科学智能','Heterogeneous computing, parallel software and AI for science']);
 const search=t(['站内搜索','Search']);
 const entries=sections.flatMap(s=>[
   {item:s,parent:t(home.label)},
@@ -22,6 +23,7 @@ const entries=sections.flatMap(s=>[
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="description" content={path?(t(articles[path].intro)||t(page.label)):homeLabel}/>
     <meta name="theme-color" content="#071e40"/>
     <link rel="canonical" href={new URL(href(lang,path), Astro.site)}/>
     <link rel="alternate" hreflang="zh-CN" href={new URL(href('zh',path),Astro.site)}/>
@@ -37,42 +39,24 @@ const entries=sections.flatMap(s=>[
           <a class="primary" aria-current={!path?'page':undefined} href={href(lang)}>{t(home.label)}</a>
           {sections.map((s,i)=>s.path.startsWith('#')?
             <a class="primary" href={href(lang,s.path)} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</a>:
-            <div class="menu-group">
-              <a class="plain-link primary" href={href(lang,s.path)}>{t(s.label)}</a>
-              <button class="primary expand" aria-label={t(s.label)} aria-expanded="false" aria-controls={'sub'+i} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</button>
-              <div class="sub" id={'sub'+i} hidden>
+            <details class="menu-group" name="top-menu">
+              <summary class="primary expand" aria-controls={'sub'+i} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</summary>
+              <div class="sub" id={'sub'+i}>
                 <div class="wrap sub-links">
                   {s.children.map(c=><a href={href(lang,c.path)} aria-current={c.path===path?'page':undefined}>{t(c.label)}</a>)}
                 </div>
               </div>
-            </div>)}
+            </details>)}
         </nav>
         <div class="tools">
           <button id="search" aria-haspopup="dialog" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
           <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['EN · 切换到英文','ZH · Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
-          <a class="plain-jump" href="#sections">{t(['导航','Menu'])}</a>
           <button id="menu" aria-controls="nav" aria-expanded="false" aria-label={t(['切换导航','Toggle navigation'])}><Icon icon="menu"/><Icon icon="close"/></button>
         </div>
       </div>
     </header>
     <main id="main"><slot/></main>
     <footer>
-      <div class="bottom-nav" id="sections">
-        <div class="wrap">
-          <div class="plain-links">
-            {textMenus.map(s=><div>
-              <strong>{t(s.label)}</strong>
-              {s.children.map(c=><a href={href(lang,c.path)}>{t(c.label)}</a>)}
-            </div>)}
-          </div>
-          <div class="text-tabs" role="tablist" aria-label={t(['页脚导航','Footer navigation'])}>
-            {textMenus.map((s,i)=><button type="button" role="tab" id={'tab-'+i} aria-controls={'links-'+i} aria-selected={footerIndex===i?'true':'false'} tabindex={footerIndex===i?0:-1}>{t(s.label)}</button>)}
-          </div>
-          {textMenus.map((s,i)=><div class="text-links" role="tabpanel" aria-labelledby={'tab-'+i} id={'links-'+i} hidden={i!==footerIndex}>
-            {s.children.map(c=><a href={href(lang,c.path)} aria-current={c.path===path?'page':undefined}>{t(c.label)}</a>)}
-          </div>)}
-        </div>
-      </div>
       <div class="wrap foot">
         <a href={href(lang)} class="brand">{brand}</a>
         <a href={repo} target="_blank" rel="noopener">{t(['网站源码','Source code'])}<Icon icon="diagonal" size={14}/></a>
@@ -84,9 +68,9 @@ const entries=sections.flatMap(s=>[
       </div>
     </footer>
     <dialog aria-label={search}>
-      <div class="input"><Icon icon="search" size={22}/><input type="search" aria-label={search} autocomplete="off" placeholder={t(['搜索栏目或研究方向','Search sections and research topics'])}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
+      <div class="input"><Icon icon="search" size={22}/><input type="search" aria-label={search} autocomplete="off" placeholder={t(['搜索栏目、工具或研究方向','Search topics, tools and pages'])}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
       <div class="results">
-        {entries.map(({item,parent})=><a href={href(lang,item.path)}>{t(item.label)}<small>{parent}</small></a>)}
+        {entries.map(({item,parent})=><a href={href(lang,item.path)} data-terms={articles[item.path]?.terms?t(articles[item.path].terms):undefined}><span>{t(item.label)}</span><small>{parent}</small></a>)}
         <p role="status" hidden>{t(['没有匹配的栏目','No matching sections'])}</p>
       </div>
     </dialog>

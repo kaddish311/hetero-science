@@ -1,14 +1,11 @@
 const menu=document.querySelector<HTMLButtonElement>('#menu')!;
 const nav=document.querySelector<HTMLElement>('#nav')!;
-const triggers=Array.from(nav.querySelectorAll<HTMLButtonElement>('.expand'));
+const groups=Array.from(nav.querySelectorAll<HTMLDetailsElement>('details'));
 const language=document.querySelector<HTMLAnchorElement>('#language')!;
-const panel=(el:HTMLElement)=>document.getElementById(el.getAttribute('aria-controls')!)!;
 const narrow=matchMedia('(max-width: 990px)');
-const pointer=matchMedia('(hover: hover) and (pointer: fine)');
-let pending:number|undefined;
-let active:HTMLButtonElement|undefined;
-let locked=false;
-
+const closeGroups=(except?:HTMLDetailsElement)=>{
+  for(const group of groups)if(group!==except)group.open=false;
+};
 function syncHash(){
   language.hash=location.hash;
   const research=document.getElementById('research');
@@ -25,43 +22,25 @@ syncHash();
 window.addEventListener('hashchange',syncHash);
 window.addEventListener('pageshow',syncHash);
 
-function expand(next?:HTMLButtonElement,pin=false){
-  clearTimeout(pending);
-  active=next;
-  locked=pin;
-  for(const trigger of triggers){
-    trigger.setAttribute('aria-expanded',String(trigger===next));
-    panel(trigger).hidden=trigger!==next;
-  }
-}
 function toggle(open=false){
-  expand();
+  closeGroups();
   menu.setAttribute('aria-expanded',String(open));
   nav.classList.toggle('open',open);
 }
-for(const button of triggers){
-  const group=button.parentElement!;
-  group.addEventListener('pointerenter',e=>{
-    if(!pointer.matches || narrow.matches || e.pointerType!=='mouse')return;
-    if(active && panel(active).contains(document.activeElement))return;
-    clearTimeout(pending);
-    if(button!==active) pending=window.setTimeout(()=>expand(button),85);
-  });
-  group.addEventListener('pointerleave',e=>{
-    if(narrow.matches||e.pointerType!=='mouse')return;
-    clearTimeout(pending);
-    if(active===button&&!panel(button).contains(document.activeElement))
-      pending=window.setTimeout(()=>expand(),160);
-  });
-  button.addEventListener('click',e=>{
-    if(active===button&&(locked||e.detail===0))expand();
-    else expand(button,true);
+// Opening is left to native summary activation. Hover and focus never open a menu.
+for(const group of groups){
+  group.addEventListener('toggle',()=>{
+    if(!group.open)return;
+    closeGroups(group);
+    if(narrow.matches){
+      const area=nav.getBoundingClientRect(), bounds=group.getBoundingClientRect();
+      if(bounds.bottom>area.bottom)nav.scrollTop+=Math.min(bounds.top-area.top,bounds.bottom-area.bottom);
+    }
   });
   group.addEventListener('keydown',e=>{
-    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+    if(!group.open||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
     e.preventDefault();
-    expand(button,true);
-    const links=Array.from(panel(button).querySelectorAll('a'));
+    const links=Array.from(group.querySelectorAll('a'));
     const index=links.indexOf(document.activeElement as HTMLAnchorElement);
     const move=e.key==='ArrowUp'?-1:1;
     const next=e.key==='Home'?0:e.key==='End'?links.length-1:
@@ -80,15 +59,17 @@ menu.onclick=()=>{
 document.addEventListener('click',e=>{
   const el=e.target as Element;
   if(!el.closest('#nav,#menu')||el.closest('a'))toggle();
+  else if(!el.closest('details'))closeGroups();
 });
 document.addEventListener('focusin',e=>{
   const el=e.target as Element;
   if(!el.closest('#nav,#menu'))toggle();
-  else if(active&&!active.parentElement?.contains(el))expand();
+  else closeGroups(el.closest('details')??undefined);
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
-  if(active){const button=active;expand();button.focus()}
+  const active=groups.find(g=>g.open);
+  if(active){closeGroups();active.querySelector('summary')?.focus()}
   else if(nav.classList.contains('open')){toggle();menu.focus()}
 });
 narrow.addEventListener('change',()=>toggle());
@@ -97,42 +78,19 @@ nav.addEventListener('keydown',e=>{
   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   const current=(e.target as Element).closest<HTMLElement>('.primary');
   if(!current || narrow.matches)return;
-  const list=Array.from(nav.querySelectorAll<HTMLElement>('.primary:not(.plain-link)'));
+  const list=Array.from(nav.querySelectorAll<HTMLElement>('.primary'));
   const index=list.indexOf(current);
   if(index<0)return;
   e.preventDefault();
   const next=list[(index+(e.key==='ArrowLeft'?-1:1)+list.length)%list.length];
-  expand();
+  closeGroups();
   next.focus();
-});
-
-// Footer tabs never change page until a child link is selected.
-const tabs=Array.from(document.querySelectorAll<HTMLButtonElement>('.text-tabs [role=tab]'));
-function switchTab(next:HTMLButtonElement){
-  for(const tab of tabs){
-    tab.tabIndex=tab===next?0:-1;
-    tab.setAttribute('aria-selected',String(tab===next));
-    panel(tab).hidden=tab!==next;
-  }
-}
-tabs.forEach((tab,i)=>{
-  tab.onclick=()=>switchTab(tab);
-  tab.onpointerenter=e=>{
-    if(e.pointerType==='mouse'&&pointer.matches&&!document.activeElement?.closest('.bottom-nav :focus-visible'))switchTab(tab);
-  };
-  tab.onkeydown=e=>{
-    const keys:Record<string,number>={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1};
-    if(!Object.hasOwn(keys,e.key))return;
-    e.preventDefault();
-    const next=tabs[(keys[e.key]+tabs.length)%tabs.length];
-    switchTab(next);next.focus();
-  };
 });
 
 const dialog=document.querySelector('dialog')!, input=dialog.querySelector('input')!;
 const items=Array.from(dialog.querySelectorAll('a'));
 const normalize=(s:string)=>s.normalize('NFKC').trim().toLowerCase();
-const searchIndex=items.map(a=>normalize(a.textContent||''));
+const searchIndex=items.map(a=>normalize([a.querySelector('span')?.textContent,a.querySelector('small')?.textContent,a.dataset.terms].join(' ')));
 const results=dialog.querySelector('.results')!;
 function filter(){
   const terms=normalize(input.value).split(/\s+/);

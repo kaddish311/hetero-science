@@ -10,6 +10,7 @@ const t=translate(lang);
   <div class="wrap front">
     <div class="copy">
       <h1>{t(team)}</h1>
+      <p>{t(['异构计算、并行软件与科学智能','Heterogeneous computing, parallel software and AI for science'])}</p>
       <div class="actions">
         <a class="btn" href="#research">{t(['研究方向','Research'])}<Icon icon="down" size={18}/></a>
         <a class="more" href="#outputs">{t(['科研成果','Research Outputs'])}<Icon icon="down" size={18}/></a>
@@ -18,4 +19,17 @@ const t=translate(lang);
   </div>
 </section>
 <Cards {lang}/>
+<section class="wrap feature" aria-labelledby="lab-title">
+  <div>
+    <h2 id="lab-title">{t(['网格上的热传导','Heat on a grid'])}</h2>
+    <p>{t(['改变网格密度和热源分布，观察温度场的变化，下载对应的稀疏矩阵和数值解。','Change the grid and heat source, inspect the temperature field and download the sparse matrix and solution.'])}</p>
+    <a href={href(lang,'results/software/')}>{t(['打开交互实验','Open the experiment'])}<Icon/></a>
+  </div>
+  <div class="mini-field" aria-hidden="true">
+    {Array.from({length:144},(_,i)=>{
+      const x=(i%12-5.5)/6, y=(Math.floor(i/12)-5.5)/6;
+      return <i style={'--t:'+((1-x*x)*(1-y*y)).toFixed(3)}></i>
+    })}
+  </div>
+</section>
 <script is:inline src={href('zh','field.js')} defer></script>
