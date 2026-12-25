@@ -1,0 +1,11 @@
+---
+const {icon='arrow',size=20} = Astro.props;
+const paths:Record<string,string> = {
+  arrow:'M4 12h16m-7-7 7 7-7 7', diagonal:'M5 19 19 5M6 5h13v13',
+  down:'M12 3v17M5 13l7 7 7-7', up:'M12 21V4M5 11l7-7 7 7',
+  menu:'M3 6h18M3 12h18M3 18h18', close:'M5 5l14 14M19 5 5 19',
+  search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM16 16l5 5',
+  left:'M15 5l-7 7 7 7', right:'M9 5l7 7-7 7'
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={paths[icon]}/></svg>

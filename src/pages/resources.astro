@@ -1,0 +1,13 @@
+---
+import Layout from '../Layout.astro';
+import Icon from '../Icon.astro';
+import {resources} from '../content';
+---
+<Layout title="学术资源" active="resources" desc="高性能计算、数值线性代数和机器学习公开资源。">
+  <section class="wrap block">
+    <div class="heading"><h1>学术资源</h1><span>Resources</span></div>
+    {resources.map(([id,title,org,text,href])=><a class="resource" id={id} href={href} target="_blank" rel="noopener">
+      <div><h3>{title}</h3><p>{org}</p></div><p>{text}</p><Icon icon="diagonal"/>
+    </a>)}
+  </section>
+</Layout>

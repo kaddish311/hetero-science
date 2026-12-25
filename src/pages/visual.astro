@@ -1,0 +1,22 @@
+---
+import Layout from '../Layout.astro';
+import {figures,url} from '../content';
+---
+<Layout title="科学可视化" active="visual" desc="交互式探索三类数学曲面，观察参数对形态的影响。">
+  <section class="wrap block">
+    <div class="heading"><h1>科学可视化</h1><span>Visualization</span></div>
+    <div class="lab">
+      <div class="plot"><canvas data-field role="img"></canvas></div>
+      <div class="panel">
+        <div class="tabs">{figures.map(([title],i)=><button data-pick aria-pressed={i===0?'true':'false'}>{title}</button>)}</div>
+        <div aria-live="polite">{figures.map(([title,en,text,formula],i)=><div data-slide={title} hidden={i>0}>
+          <small>{en}</small><h2>{title}</h2><p>{text}</p><code>{formula}</code>
+        </div>)}</div>
+        <div class="controls"><label for="parameter">相位</label><output for="parameter">50%</output><button id="reset">重置</button></div>
+        <input id="parameter" type="range" min="0" max="100" value="50"/>
+      </div>
+    </div>
+    <p class="note">曲面由数学函数采样绘制。滑块显示参数在演示范围内的相对位置，图形仅用于原理演示。</p>
+  </section>
+  <script is:inline src={url('field.js')} defer></script>
+</Layout>

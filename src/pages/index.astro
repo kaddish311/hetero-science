@@ -1,0 +1,33 @@
+---
+import Layout from '../Layout.astro';
+import Icon from '../Icon.astro';
+import Cards from '../Cards.astro';
+import { name, about, url, figures } from '../content';
+---
+<Layout>
+  <section class="hero">
+    <div class="field"><canvas data-field role="img"></canvas></div>
+    <div class="wrap front">
+      <div class="copy">
+        <div class="eyebrow">高性能计算 <i></i> 科学智能</div>
+        <h1>{name}</h1>
+        <p>{about}</p>
+        <div class="actions"><a class="btn" href="#research">探索研究方向 <Icon icon="down" size={18}/></a><a class="more" href={url('about/')}>了解团队 <Icon size={18}/></a></div>
+      </div>
+      <div class="pager">
+        <a aria-live="polite" id="figure-link" href={url('visual/#figure-1')}>{figures.map(([title],i)=><span data-slide={title} hidden={i>0}><b>0{i+1}</b> / 03 <em>{title}</em></span>)}</a>
+        <button data-step="-1" aria-label="上一幅曲面"><Icon icon="left" size={17}/></button>
+        <button data-step="1" aria-label="下一幅曲面"><Icon icon="right" size={17}/></button>
+      </div>
+    </div>
+  </section>
+  <section class="wrap block" id="research">
+    <div class="heading"><h2>研究方向</h2><span>Research</span><a href={url('research/')}>全部方向 <Icon size={18}/></a></div>
+    <Cards count={3}/>
+  </section>
+  <section class="strip"><div class="wrap pair">
+    <a href={url('visual/')}><small>Visualization</small><h2>科学可视化 <Icon icon="diagonal" size={25}/></h2><p>调整波的相位、峰的宽度与振荡频率，观察曲面如何变化。</p></a>
+    <a href={url('resources/')}><small>Resources</small><h2>学术资源 <Icon icon="diagonal" size={25}/></h2><p>查找并行编程标准、科学计算工具和稀疏矩阵数据集。</p></a>
+  </div></section>
+  <script is:inline src={url('field.js')} defer></script>
+</Layout>

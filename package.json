@@ -1,0 +1,11 @@
+{
+  "name": "hetero-science",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node check.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": { "astro": "7.5.3" }
+}

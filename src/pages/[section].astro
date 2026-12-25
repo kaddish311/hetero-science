@@ -1,0 +1,13 @@
+---
+import Layout from '../Layout.astro';
+import Icon from '../Icon.astro';
+import {published} from '../collections';
+export function getStaticPaths(){return published.map(s=>({params:{section:s.id},props:{s}}))}
+const {s}=Astro.props;
+---
+<Layout title={s.title} active={s.id} desc={s.title}>
+  <section class="wrap block">
+    <div class="heading"><h1>{s.title}</h1><span>{s.en}</span></div>
+    {s.items.map(item=><article class="record"><h3>{item.title}</h3><p>{item.text}</p>{item.link&&<a href={item.link}>了解详情 <Icon icon="diagonal" size={16}/></a>}</article>)}
+  </section>
+</Layout>

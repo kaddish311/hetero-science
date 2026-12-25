@@ -1,0 +1,13 @@
+---
+import {topics,url} from './content';
+import Drawing from './Drawing.astro';
+import Icon from './Icon.astro';
+const {count=6}=Astro.props;
+---
+<div class="cards">
+  {topics.slice(0,count).map((t,i)=><a class="card" href={url('research/'+t.id+'/')}>
+    <Drawing i={i}/>
+    <h3>{t.title} <Icon icon="diagonal" size={19}/></h3>
+    <p>{t.intro}</p>
+  </a>)}
+</div>

@@ -1,0 +1,21 @@
+---
+import Layout from '../../Layout.astro';
+import Drawing from '../../Drawing.astro';
+import Icon from '../../Icon.astro';
+import {topics,resources,url} from '../../content';
+export function getStaticPaths(){return topics.map((t,i)=>({params:{id:t.id},props:{i,t}}))}
+const {t,i}=Astro.props;
+const next=topics[(i+1)%topics.length];
+const ref=resources.find(r=>r[0]===t.resource)!;
+---
+<Layout title={t.title} desc={t.intro} active="research">
+  <section class="wrap block article">
+    <a class="back" href={url('research/')}><Icon icon="left" size={15}/>研究方向</a>
+    <div class="topic"><div><small>{t.en}</small><h1>{t.title}</h1><p>{t.keys.join('　 /　 ')}</p></div><Drawing i={i}/></div>
+    <h2>{t.question}</h2>
+    <p>{t.detail}</p>
+    <h3>研究思路</h3>
+    <ul>{t.methods.map(m=><li>{m}</li>)}</ul>
+    <div class="next"><a href={ref[4]} target="_blank" rel="noopener">{ref[1]} <Icon icon="diagonal" size={16}/></a><a href={url('research/'+next.id+'/')}>下一个方向 · {next.title} <Icon/></a></div>
+  </section>
+</Layout>
