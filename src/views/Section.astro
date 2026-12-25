@@ -3,7 +3,6 @@ import {translate,href} from '../content';
 import {articles,profiles} from '../collections';
 import type {Lang,Link,Menu} from '../content';
 import Visual from './Visual.astro';
-import Experiment from './Experiment.astro';
 import Icon from '../Icon.astro';
 interface Props {lang:Lang;page:Link;section:Menu}
 const {lang,page}=Astro.props;
@@ -18,7 +17,6 @@ const article=articles[page.path];
   </section>)}
   {t(article.intro)&&<p class="lead">{t(article.intro)}</p>}
   {page.path==='visual/'&&<Visual {lang}/>}
-  {page.path==='results/software/'&&<Experiment {lang}/>}
   {page.path==='people/'&& !profiles[page.path]?.length && <div class="roster">
     {([['团队负责人','Group Leaders'],['教师与研究人员','Faculty and Researchers'],['博士研究生','Doctoral Students'],['硕士研究生','Master’s Students'],['本科生','Undergraduate Students'],['毕业成员','Alumni']] as [string,string][]).map(role=><section><h2>{t(role)}</h2></section>)}
   </div>}

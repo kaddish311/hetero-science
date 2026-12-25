@@ -203,15 +203,10 @@ article.reading{padding-block:clamp(30px,4vw,60px) clamp(48px,7vw,104px)}
 .entries{margin-top:clamp(28px,3vw,46px);border-top:2px solid var(--ink)}
 .entry{display:grid;grid-template-columns:26% 1fr;gap:5%;padding:30px 0;border-bottom:1px solid var(--line)}
 .entry h2{font-size:clamp(18px,1.44vw,22px);line-height:1.55}
-.entry p,.feature p{font-size:clamp(16px,1.14vw,18px);line-height:1.9;color:#39536e;text-wrap:pretty;overflow-wrap:anywhere}
-.reference,.feature a,.save-figure button{display:inline-flex;align-items:center;gap:7px;color:#1354bf;font-weight:600;line-height:1.6;margin-top:10px;padding-block:4px}
+.entry p{font-size:clamp(16px,1.14vw,18px);line-height:1.9;color:#39536e;text-wrap:pretty;overflow-wrap:anywhere}
+.reference,.save-figure button{display:inline-flex;align-items:center;gap:7px;color:#1354bf;font-weight:600;line-height:1.6;margin-top:10px;padding-block:4px}
 .reference svg{flex:none}
-:is(.reference,.feature a,.save-figure button):hover{text-decoration:underline;text-underline-offset:4px}
-.feature{display:flex;align-items:center;gap:6%;justify-content:space-between;padding-block:clamp(38px,4vw,68px)}
-.feature h2{font-size:clamp(24px,2.15vw,34px);margin-bottom:16px}
-.feature p{max-width:60ch}
-.mini-field{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;width:clamp(128px,14vw,195px);flex:none;margin-right:6%}
-.mini-field i{aspect-ratio:1;border-radius:2px;background:color-mix(in srgb,#1252c1, #61f5cd calc(var(--t)*100%))}
+:is(.reference,.save-figure button):hover{text-decoration:underline;text-underline-offset:4px}
 .lab{max-width:none;margin-top:30px}
 .save-figure{text-align:right}
 @media(max-width:990px){
@@ -232,11 +227,6 @@ article.reading{padding-block:clamp(30px,4vw,60px) clamp(48px,7vw,104px)}
  .lead{font-size:17px}
  .title-line{gap:12px}.title-line h1{font-size:26px;overflow-wrap:anywhere}
  .emblem{width:70px;padding:8px 10px}
- .feature{position:relative;display:block}
- .feature h2{padding-right:74px;min-height:46px;display:flex;align-items:center}
- .mini-field{position:absolute;right:0;top:33px;gap:1px;width:56px;margin:0}
- .mini-field i{border-radius:0}
- .feature p{font-size:15px}
  .controls{flex-wrap:wrap}
  .crumbs{line-height:1.65}
  :lang(en) .actions{gap:12px;font-size:clamp(12px,3.6vw,14px)}
