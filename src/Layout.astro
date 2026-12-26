@@ -12,6 +12,9 @@ const brand=t(team);
 const path=page.path;
 const homeLabel=t(['异构计算、并行软件与科学智能','Heterogeneous computing, parallel software and AI for science']);
 const search=t(['站内搜索','Search']);
+const menus=sections.filter(s=>!s.path.startsWith('#'));
+const shortcuts=[home,...sections.filter(s=>s.path.startsWith('#'))];
+const quickLabel=t(['快捷导航','Quick links']);
 const entries=sections.flatMap(s=>[
   {item:s,parent:t(home.label)},
   ...s.children.map(item=>({item,parent:t(s.label)})),
@@ -36,9 +39,7 @@ const entries=sections.flatMap(s=>[
       <div class="wrap bar">
         <a class="brand" href={href(lang)}>{brand}</a>
         <nav id="nav" aria-label={t(['主导航','Main navigation'])}>
-          <a class="primary" aria-current={!path?'page':undefined} href={href(lang)}>{t(home.label)}</a>
-          {sections.map((s,i)=>s.path.startsWith('#')?
-            <a class="primary" href={href(lang,s.path)} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</a>:
+          {menus.map((s,i)=>
             <details class="menu-group" name="top-menu">
               <summary class="primary expand" aria-controls={'sub'+i} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</summary>
               <div class="sub" id={'sub'+i}>
@@ -51,7 +52,12 @@ const entries=sections.flatMap(s=>[
         <div class="tools">
           <button id="search" aria-haspopup="dialog" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
           <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['EN · 切换到英文','ZH · Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
-          <button id="menu" aria-controls="nav" aria-expanded="false" aria-label={t(['切换导航','Toggle navigation'])}><Icon icon="menu"/><Icon icon="close"/></button>
+          <button id="menu" aria-controls="shortcuts" aria-expanded="false" aria-label={quickLabel} title={quickLabel}><Icon icon="menu"/><Icon icon="close"/></button>
+          <nav id="shortcuts" class="sub" aria-label={quickLabel} hidden>
+            <div class="wrap sub-links">
+              {shortcuts.map(item=><a href={href(lang,item.path)} aria-current={item.path===''?(!path?'page':undefined):section?.path===item.path?'location':undefined}>{t(item.label)}</a>)}
+            </div>
+          </nav>
         </div>
       </div>
     </header>

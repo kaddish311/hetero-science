@@ -37,6 +37,10 @@ for(const [page,html] of pages){
     const header=html.match(/<header>([\s\S]*?)<\/header>/)?.[1]||'';
     const menus=[...header.matchAll(/<details class="menu-group" name="top-menu">([\s\S]*?)<\/details>/g)];
     assert.equal(menus.length,4,'Four closed disclosure menus: '+page);
+    assert.deepEqual(menus.map(m=>m[1].match(/<summary[^>]*>([^<]+)<\/summary>/)?.[1]),en?
+      ['About','News','Resources','Get Involved']:['团队概况','新闻动态','学术资源','加入与联系'],page);
+    const quick=header.match(/<nav id="shortcuts"[^>]*hidden[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
+    assert.deepEqual(Array.from(quick.matchAll(/href="([^"]+)"/g),m=>m[1]),[root,root+'#research',root+'#outputs'],page);
     assert.deepEqual(menus.map(m=>m[1].match(/<a href=/g)?.length),[4,3,3,4],page);
     if(local && !['people/','results/projects/','results/software/'].includes(local))assert(/class="lead"[^>]*>[^<]+<\/p>/.test(html),'Missing copy: '+page);
     assert(!footer.includes(root+'research/')&&!footer.includes(root+'results/'),page);
