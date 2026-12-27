@@ -25,9 +25,9 @@ const entries=sections.flatMap(s=>[
 <html lang={lang==='zh'?'zh-CN':'en'}>
   <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
     <meta name="description" content={path?(t(articles[path].intro)||t(page.label)):homeLabel}/>
-    <meta name="theme-color" content="#071e40"/>
+    <meta name="theme-color" content="#FDFEFE"/>
     <link rel="canonical" href={new URL(href(lang,path), Astro.site)}/>
     <link rel="alternate" hreflang="zh-CN" href={new URL(href('zh',path),Astro.site)}/>
     <link rel="alternate" hreflang="en" href={new URL(href('en',path),Astro.site)}/>
