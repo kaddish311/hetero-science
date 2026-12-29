@@ -18,7 +18,7 @@ for(const file of fs.readdirSync('offline',{recursive:true}).filter(f=>f.endsWit
 await p.goto(pathToFileURL(path.resolve('offline/index.html')).href);
 await p.addStyleTag({content:':root{font-size:200%}'});
 await p.screenshot({path:'review/zoom.png'});
-await p.click('#find');await p.fill('dialog input','Kovachki');await p.keyboard.press('Enter');await p.waitForURL('**/fourier-neural-operator/index.html');
+await p.click('#find');await p.fill('dialog input','论文列表');await p.keyboard.press('Enter');await p.waitForURL('**/publications/index.html');
 await p.goto(pathToFileURL(path.resolve('offline/visual/index.html')).href);await p.locator('[data-pick]').last().click();assert(p.url().endsWith('#figure-3'));
 console.log(count,errors);assert(!errors.length);
 fs.writeFileSync('review/offline.json',JSON.stringify({count,errors,search:true,visual:true}));

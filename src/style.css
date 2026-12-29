@@ -1,33 +1,33 @@
 /* Academic text, rules and navigation */
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#292825;--wine:#752631;--deep:#551b23;--link:#65303a;--line:#d7d1c9;--paper:#f8f6f2;--dim:#5b5650;--song:"Songti SC","STSong",SimSun,serif;--color-slate:#773b40;--color-accent:#b18b72;--color-haze:#887663;scroll-padding:14px;color:var(--ink);font:100%/1.8 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#1f2c3a;--navy:#193653;--deep:#10263e;--link:#244e75;--line:#cbd6e0;--paper:#f3f6f9;--dim:#4d6174;--song:"Songti SC","STSong",SimSun,serif;--color-slate:#254663;--color-accent:#628cb1;--color-haze:#536f89;scroll-padding:14px;color:var(--ink);font:100%/1.8 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ul{margin:0}
 body{font-size:1.1rem;overflow-wrap:anywhere;background:white;display:flex;flex-direction:column;min-height:100svh}
 .wrap{width:min(67rem,100% - 2 * max(16px,4vw,env(safe-area-inset-left),env(safe-area-inset-right)));margin:auto}
-a,button{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.23em}
+a,button{color:var(--link);text-decoration:none;text-decoration-thickness:1px;text-underline-offset:.23em}
 button,input,textarea{font:inherit;max-width:100%;min-width:0;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;color:var(--wine)}
+button{background:none;border:0;padding:0;cursor:pointer;color:var(--navy)}
 button,nav a,.foot a,.inline a,li>a,.doi,.next,li>h3>a,li>h2>a{display:inline-flex;align-items:center;min-height:44px;min-width:min(44px,100%);max-width:100%}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid #145d61;outline-offset:2px}
+:focus-visible{outline:3px solid #376997;outline-offset:2px}
 .skip{position:fixed;top:-100%;background:white;padding:8px;z-index:3}
 .skip:focus{top:env(safe-area-inset-top)}
-header{padding-top:env(safe-area-inset-top);border-top:4px solid var(--wine)}
+header{padding-top:env(safe-area-inset-top);border-top:4px solid var(--navy)}
 .mast,.inline,.foot,.controls,.searchbar,.crumb,.strip nav{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1.3rem}
 .mast{padding-block:1rem}
 .brand img{width:48px;height:auto;flex:none}
-.brand{gap:14px;min-height:48px;display:inline-flex;align-items:center;margin-right:auto;font:bold clamp(1.45rem,2.65vw,2rem)/1.45 var(--song);letter-spacing:.05em;color:#30251f;text-decoration:none}
+.brand{gap:14px;min-height:48px;display:inline-flex;align-items:center;margin-right:auto;font:bold clamp(1.45rem,2.65vw,2rem)/1.45 var(--song);letter-spacing:.05em;color:#122b45;text-decoration:none}
 #find{font-size:1rem;justify-content:center}
-.strip{background:var(--wine)}
+.strip{background:var(--navy)}
 .strip nav{gap:0}
 .strip a{color:white;padding:.15rem 2rem;text-decoration:none;justify-content:center;font-size:1.05rem;min-height:48px}
-.strip [aria-current]{background:var(--deep);text-decoration:underline;text-underline-offset:.4em}
+.strip [aria-current]{background:var(--deep)}
 .strip a:focus-visible{outline-color:white;outline-offset:-4px}
 main.wrap{flex:1;margin:0 auto;padding-block:2.25rem 4rem}
 .columns{display:grid;grid-template-columns:minmax(0,1fr) 26%;gap:1.8rem 5.5%;align-items:start}
 .columns>*{min-width:0}
 aside{grid-column:2;grid-row:1/3;border-left:1px solid var(--line);padding-left:clamp(1rem,2.5vw,2.25rem)}
-h1,h2{font:bold 1.57rem/1.45 var(--song);color:var(--wine);border-bottom:1px solid var(--line);padding-bottom:.42rem;margin-bottom:1rem}
+h1,h2{font:bold 1.57rem/1.45 var(--song);color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:.42rem;margin-bottom:1rem}
 h3{font-size:1.1rem;line-height:1.5}
 p{margin-block:.75rem}
 .intro p,article>section>p{max-width:39em;text-align:justify}
@@ -42,7 +42,8 @@ aside a{min-height:44px}
 .band+.band,article section{margin-top:2rem}
 .papers,.questions{padding:0;list-style:none}
 .papers>li+li,.questions>li+li{border-top:1px solid var(--line);margin-top:1rem;padding-top:1rem}
-.papers h3,.detail h1{font:700 1.28rem/1.35 Georgia,var(--song)}
+.paper-title,.detail h1{font:700 1.28rem/1.35 Georgia,var(--song)}
+.paper-title{border:0;padding:0;margin:0}
 .detail h1{font-size:clamp(1.5rem,3vw,2rem);color:var(--ink)}
 .papers p{margin:0}
 .metadata,.note{color:var(--dim)}
@@ -50,7 +51,7 @@ aside a{min-height:44px}
 .bibliography{position:relative;gap:0 1.1rem}
 .bibliography textarea{width:100%}
 /* Copy feedback must not widen the resource row. */
-.confirmed{position:absolute;bottom:100%;left:0;background:#28231e;color:white;padding:.2rem .7rem;pointer-events:none;opacity:0}
+.confirmed{position:absolute;bottom:100%;left:0;background:#112940;color:white;padding:.2rem .7rem;pointer-events:none;opacity:0}
 .confirmed[data-visible]{opacity:1}
 .confirmed[data-pointer]:not([data-visible]){transition:opacity 200ms ease}
 article{max-width:49rem}
@@ -64,10 +65,10 @@ footer{background:var(--paper);border-top:1px solid var(--line);padding:1rem 0 c
 /* Keep the input still as the results shrink. */
 dialog{color:inherit;border:1px solid var(--line);width:min(38rem,94vw);height:min(36rem,80dvh);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2rem);padding:1rem;margin:max(6svh,env(safe-area-inset-top)) auto auto}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:#241b1780}
+dialog::backdrop{background:#0e203480}
 html:has(dialog[open]){overflow:hidden;padding-right:var(--scroll-space,0px)}
 .searchbar{gap:.5rem}
-.searchbar input{flex:1;min-height:48px;border:1px solid #726a65;padding:.4rem}
+.searchbar input{flex:1;min-height:48px;border:1px solid #657b90;padding:.4rem}
 dialog p{font-size:1rem}
 dialog ul{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:.35rem;list-style:none;scroll-padding:.5rem}
 dialog li+li{border-top:1px solid var(--line)}
@@ -75,7 +76,7 @@ input,textarea{font-size:max(16px,1rem)}
 /* Equal tab boxes, caption stack and fixed numeric slot. */
 .tabs{gap:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .tabs button{justify-content:center;padding:.35rem;height:100%;background:var(--paper)}
-.tabs [aria-pressed=true],.primary{background:var(--wine);color:white}
+.tabs [aria-pressed=true],.primary{background:var(--navy);color:white}
 .primary{padding:.5rem 1rem}
 .plot{aspect-ratio:2/1;margin-top:1rem;background:var(--paper)}
 canvas{display:block;width:100%;height:100%}
@@ -83,15 +84,15 @@ canvas{display:block;width:100%;height:100%}
 #caption p{grid-area:1/1}
 #caption [hidden]{display:block!important;visibility:hidden}
 .controls{gap:.5rem;margin-bottom:1rem}
-.controls input{flex:1;min-width:52px;min-height:48px;accent-color:var(--wine)}
+.controls input{flex:1;min-width:52px;min-height:48px;accent-color:var(--navy)}
 output{width:5ch;text-align:right;font-variant-numeric:tabular-nums}
 .controls label{width:2.2em}
 /* Keep pinch zoom and selectable paper titles. */
 a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,.strip a{user-select:none;-webkit-user-select:none}
 @media(hover:hover) and (pointer:fine){a:hover,button:hover{text-decoration-thickness:2px}.strip a:hover,.primary:hover{background:var(--deep);color:white}}
-a:active,button:active{background:#eaded7}
-.strip a:active,.primary:active{background:#351219}
+a:active,button:active{background:#dce8f3}
+.strip a:active,.primary:active{background:#0a1e33}
 @media(max-width:52rem){
 .brand img{width:36px}
 .brand{gap:10px}
@@ -116,18 +117,20 @@ h1,h2{font-size:1.38rem}
 @media(pointer:coarse){button,nav a,.inline a,li>a{min-height:48px}}
 
 .lookup{display:flex;width:min(100%,15.5rem);font-size:1rem}
-.lookup input{flex:1;appearance:none;border:1px solid #958f89;border-right:none;border-radius:0;background:white;padding:0 .7rem;min-height:44px}
-#find{gap:.35em;color:white;background:#a71329;padding:0 .7em;text-decoration:none}
+.lookup input{flex:1;appearance:none;border:1px solid #75889b;border-right:none;border-radius:0;background:white;padding:0 .7rem;min-height:44px}
+#find{gap:.35em;color:white;background:#264e75;padding:0 .7em;text-decoration:none}
 @media(hover:hover) and (pointer:fine){
  #find:hover{background:var(--deep)}
  #language:hover{text-decoration:underline}
 }
-:is(#find,.primary,.tabs button):is(:active,[data-press]){background:#351219;color:white}
-:is(#reset,#close,[data-copy]):is(:active,[data-press]){background:#eaded7;color:var(--deep)}
+:is(#find,.primary,.tabs button):is(:active,[data-press]){background:#0a1e33;color:white}
+:is(#reset,#close,[data-copy]):is(:active,[data-press]){background:#dce8f3;color:var(--deep)}
 .lookup :focus-visible{position:relative;z-index:1}
 .cover{display:block;width:100%;height:auto;margin-bottom:1.6rem}
-aside a,.work a,.papers h3 a{text-decoration:none}
-@media(hover:hover) and (pointer:fine){aside a:hover,.work a:hover,.papers h3 a:hover{text-decoration:underline}}
+.foot a,.paper-title a,.doi,.bibliography a{ text-decoration:underline }
+@media(hover:hover) and (pointer:fine){
+  main a:hover,dialog a:hover,.strip a:hover,button:not(#find,.primary):hover{text-decoration:underline}
+}
 .work{list-style:none;padding:0}
 .work a{font-weight:600;font-size:1.375rem;line-height:1.45;text-wrap:balance}
 @media(max-width:38rem){.work a{font-size:1.25rem}}
@@ -218,14 +221,10 @@ html[lang=en] .strip a{padding-inline:clamp(.5rem,2.45vw,2rem)}
  .strip nav a,html[lang=en] .strip nav a{padding-inline:.35rem;font-size:1rem}
 }
 @media(max-width:44rem){
- .strip nav a,html[lang=en] .strip nav a{flex:1 1 25%;font-size:.9375rem;padding-inline:.18rem}
- html[lang=en] .strip nav a:nth-child(4){flex-basis:32%}
- html[lang=en] .strip nav a:first-child{flex-basis:18%}
+ .strip nav a,html[lang=en] .strip nav a{flex:1 1 33.333%;font-size:.9375rem;padding-inline:.18rem}
 }
-@media(max-width:23rem){
- html[lang=en] .strip nav a:nth-child(n){flex-basis:25%;font-size:.875rem}
- html[lang=en] .strip nav a:nth-child(4){flex-basis:36%}
- html[lang=en] .strip nav a:first-child{flex-basis:14%}
+@media(max-width:370px){
+ html[lang=en] .strip nav a{font-size:.875rem}
 }
 @container (width < 19rem){
  .strip nav a:nth-child(n),html[lang=en] .strip nav a:nth-child(n){flex-basis:45%}

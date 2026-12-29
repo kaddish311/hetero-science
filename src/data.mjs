@@ -48,23 +48,7 @@ export const materials = {
 export const people = [];
 export const calls = [];
 export const news = [];
-export const papers = [
-  {id:'sparse-matrix',scope:'external',featured:true,lang:'en',
-   title:'The University of Florida Sparse Matrix Collection',
-   authors:['Timothy A. Davis','Yifan Hu'], status:'正式发表', year:2011,
-   venue:'ACM Transactions on Mathematical Software, 38(1), Article 1',
-   doi:'10.1145/2049662.2049663',source:'https://sparse.tamu.edu/about',
-   resources:[['矩阵数据','https://sparse.tamu.edu/']],
-   topics:['heterogeneous','architecture','numerics','software','supercomputing'],
-   note:'如何挑选一个有代表性的稀疏矩阵？阅读时先看样本来自哪类应用，再比较矩阵规模、非零元素的分布和结构。不同任务划分策略应当在相同的输入上比较。'},
-  {id:'fourier-neural-operator',scope:'external',featured:true,lang:'en',
-   title:'Fourier Neural Operator for Parametric Partial Differential Equations',
-   authors:['Zongyi Li','Nikola Kovachki','Kamyar Azizzadenesheli','Burigede Liu','Kaushik Bhattacharya','Andrew Stuart','Anima Anandkumar'],
-   status:'预印本', year:2021, venue:'arXiv:2010.08895v3',doi:'10.48550/arXiv.2010.08895',
-   source:'https://arxiv.org/abs/2010.08895',resources:[['预印本全文','https://arxiv.org/pdf/2010.08895']],
-   topics:['ai','numerics'],
-   note:'这里引用的是 arXiv 第三版。论文在傅里叶空间中表示积分核，学习输入函数到解函数的映射。可对照文中的不同算例，分别考察初始条件和网格分辨率如何影响预测。'}
-];
+export const papers = [];
 
 
 // 仅用于成员页排版预览。录入正式成员后自动隐藏。
@@ -76,12 +60,10 @@ export const sampleMembers = [
 export const contributions = [
   {
     title:'交互式曲面可视化', path:'visual/', recent:true,
-    summary:'通过调整相位、宽度或频率，观察曲面形态的变化。生成的图像可下载保存。',
-    detail:'工具提供波场叠加、高斯曲面和径向振荡三种数学模型。调整参数后，页面地址会保存当前模型和参数值，便于分享和复现同一张图。'
+    summary:'通过调整相位、宽度或频率，观察曲面形态的变化。生成的图像可下载保存。'
   },
   {
     title:'科学计算资料整理', path:'resources/', recent:true,
-    summary:'汇集稀疏矩阵测试集、并行编程标准和数值求解库文档，供选取算例与查阅接口时使用。',
-    detail:'资料按计算工具和编程文档分类，涵盖矩阵存储格式、并行通信和线性方程组求解。团队负责选编和整理，数据集与技术文档由各自的发布机构维护。'
+    summary:'汇集稀疏矩阵测试集、并行编程标准和数值求解库文档，供选取算例与查阅接口时使用。'
   }
 ];

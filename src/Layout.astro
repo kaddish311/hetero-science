@@ -11,7 +11,7 @@ const index=[...nav.map(([url,name])=>[link(url),name,'']),...topics.map(t=>[top
 <html lang={english?'en':'zh-CN'}><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/>
 <meta name="theme-color" content="#ffffff"/><title>{title?tr(title)+' · '+tr(lab.name):tr(lab.name)}</title>
-<meta name="description" content={english?tr(lab.name)+' · '+(tr(title)||'Research on heterogeneous computing, parallel software and AI for science.'):lab.name+'研究异构计算、并行软件与科学智能。'+(title||'了解研究问题、计算方法和相关文献。')}/>
+<meta name="description" content={english?tr(lab.name)+' · '+(tr(title)||'Research on heterogeneous computing, parallel software and AI for science.'):lab.name+'研究异构计算、并行软件与科学智能。'+(title||'了解研究问题、计算方法和相关论文。')}/>
 </head><body id="top">
 <a class="skip" href="#main">{tr('跳至正文')}</a>
 <header>
@@ -36,7 +36,7 @@ const index=[...nav.map(([url,name])=>[link(url),name,'']),...topics.map(t=>[top
 <slot/>
 </main>
 <footer><div class="wrap foot"><span>{tr(lab.name)}</span>{lab.registration&&lab.registrationUrl&&<a href={lab.registrationUrl}>{lab.registration}</a>}<a href={lab.feedback}>{tr('网站反馈')} ↗</a><a href="#top">{tr('返回顶部')} ↑</a></div></footer>
-<dialog aria-label={tr('站内搜索')}><div class="searchbar"><input type="search" enterkeyhint="search" autocapitalize="none" aria-label={tr('搜索方向、文献或作者')} placeholder={tr('搜索方向、文献或作者')}/><button id="close">{tr('关闭')}</button></div>
+<dialog aria-label={tr('站内搜索')}><div class="searchbar"><input type="search" enterkeyhint="search" autocapitalize="none" aria-label={tr('搜索方向、论文或作者')} placeholder={tr('搜索方向、论文或作者')}/><button id="close">{tr('关闭')}</button></div>
 <p role="status"></p><ul>{index.map(([url,name,terms])=><li data-terms={terms}><a href={url}>{tr(name)}</a></li>)}</ul>
 </dialog>
 <script is:inline>

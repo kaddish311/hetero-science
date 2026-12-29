@@ -30,7 +30,7 @@ await p.route('**/*',r=>{
 const base='https://fixture.invalid/';
 await p.goto(base);
 assert(await p.getByText('测试新闻').isVisible());
-await p.locator('.strip a[href$="results/"]').click();await p.getByRole('link',{name:'测试文献'}).click();
+await p.locator('.strip a[href$="publications/"]').click();const paperLink=p.getByRole('link',{name:'测试文献'});assert.equal(await paperLink.evaluate(e=>getComputedStyle(e).textDecorationLine),'underline');await paperLink.click();
 assert.equal(await p.locator('.doi').count(),0);assert.equal(await p.locator('.detail .inline a').count(),2);
 assert(await p.getByText('（方向负责人）',{exact:false}).first().isVisible());
 assert(await p.getByRole('link',{name:'联系测试角色'}).isVisible());

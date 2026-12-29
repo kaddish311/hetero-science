@@ -1,8 +1,7 @@
 ---
 import {locale} from '../locale.mjs';
 const {english,tr,link}=locale(Astro.url);
-import {topics,papers,people,lab,canJoin,listLabel,joinLabel,members,team,external} from '../model.mjs';
-import Contributions from '../Contributions.astro';
+import {topics,papers,people,lab,canJoin,listLabel,joinLabel,members} from '../model.mjs';
 import {materials,sampleMembers} from '../data.mjs';
 import Papers from '../Papers.astro';
 import Reading from '../Reading.astro';
@@ -14,8 +13,8 @@ import Visual from '../Visual.astro';
 export function getStaticPaths(){
  const route=(path,title,active=path+'/',extra={})=>({params:{path},props:{title,active,...extra}});
  const pages=[route('research','研究方向'),...topics.map(t=>route('research/'+t.id,t.name,'research/',{topic:t})),
- ...(papers.length?[route('results',listLabel),...papers.map(p=>route('papers/'+p.id,'文献详情','results/',{paper:p}))]:[]),
- route('people','团队成员'),route('contributions','团队贡献'),route('connect','联系我们'),
+ route('publications',listLabel),...papers.map(p=>route('papers/'+p.id,'论文详情','publications/',{paper:p})),
+ route('people','团队成员'),route('connect','联系我们'),
  route('resources','学术资源'),route('visual','科学可视化','resources/')];
  return [...pages,...pages.map(({params,props})=>({params:{path:'en/'+params.path},props}))];
 }
@@ -23,6 +22,7 @@ const {title,active,topic,paper}=Astro.props;
 const path=Astro.params.path.replace(/^en\//,'');
 const ids=topic?[topic.id]:paper?.topics||[];
 const peopleForPage=members(ids);
+const relatedPapers=topic?papers.filter(p=>p.topics.includes(topic.id)):[];
 ---
 <Layout {title} {active}>
 <article class:list={{directions:path==='research'}}>
@@ -34,14 +34,11 @@ const peopleForPage=members(ids);
 {topic.methods.map(s=><p>{tr(s)}</p>)}
 <div class="inline">{topic.materials.map(id=><a href={materials[id][1]}>{tr(materials[id][0])} ↗</a>)}</div>
 </section>
-{[team,external].map((all,i)=>{
- const items=all.filter(p=>p.topics.includes(topic.id));
- return items.length>0&&<section class="band"><h2>{tr(i?'外部参考文献':'相关成果')}</h2><Papers {items}/></section>
-})}
+{relatedPapers.length>0&&<section class="band"><h2>{tr('相关成果')}</h2><Papers items={relatedPapers}/></section>}
 </>}
 {paper&&<Papers items={[paper]} detail/>}
 {(topic||paper)&&peopleForPage.length>0&&<People items={peopleForPage}/>}
-{path==='results'&&<Reading/>}
+{path==='publications'&&<Reading/>}
 {path==='people'&&(people.length?<People items={people}/>:<div class="members">
 <p class="note">{tr('以下姓名与简介均为虚构示例。')}</p>
 <ul>{sampleMembers.map(m=><li>
@@ -49,7 +46,6 @@ const peopleForPage=members(ids);
   <p>{tr(m.bio)}</p>
 </li>)}</ul>
 </div>)}
-{path==='contributions'&&<Contributions/>}
 {path==='connect'&&<>
 {!lab.contact&&!people.some(m=>m.active&&m.contact)&&<p>{tr('团队暂未公布联系方式。')}</p>}
 {canJoin&&<Join/>}

@@ -20,7 +20,7 @@ import {news,canJoin,joinLabel} from '../model.mjs';
 <aside id="research"><Areas/></aside>
 <div class="reading">
 <section class="band"><h2>{tr('近期成果展示')}</h2>
-<Contributions recent/>
+<Contributions/>
 </section>
 <Reading home/>
 {news.length>0&&<section class="band"><h2>{tr('新闻动态')}</h2><ul>{news.map(n=><li><time>{n.date}</time> <a href={n.source}>{tr(n.title)}</a></li>)}</ul></section>}</div>

@@ -6,18 +6,18 @@ const {items,detail=false}=Astro.props;
 ---
 <ul class:list={['papers',{detail}]} role="list">
 {items.map(p=><li>
-{detail?<h1 lang={p.lang}>{p.title}</h1>:<h3 lang={p.lang}><a href={paperURL(p)}>{p.title}</a></h3>}
+{detail?<h1 lang={p.lang}>{p.title}</h1>:<h2 class="paper-title" lang={p.lang}><a href={paperURL(p)}>{p.title}</a></h2>}
 <p class="authors" lang={p.lang}>{p.authors.join(', ')}</p>
 <p class="metadata"><span lang={p.lang}>{p.venue}</span> · {tr(p.status)} · {p.year}</p>
 {p.doi&&<a class="doi" href={'https://doi.org/'+p.doi}><span>https://doi.org/<wbr/>{p.doi}</span></a>}
 <div class="inline bibliography">
-<a href={p.source}>{tr('文献来源')} ↗</a>
+<a href={p.source}>{tr('论文来源')} ↗</a>
 {p.resources?.map(([name,url])=><a href={url}>{tr(name)} ↗</a>)}
-{p.scope==='team'&&<a href={p.attribution}>{tr('成果归属')} ↗</a>}
+{p.attribution&&<a href={p.attribution}>{tr('成果归属')} ↗</a>}
 <button disabled data-copy>{tr('复制引用')}</button><span class="confirmed" role="status"></span>
 <textarea hidden readonly rows="5" aria-label={tr('手动复制引用')}>{citation(p,tr)}</textarea>
 </div>
-{detail&&<><p class="note">{tr(p.scope==='external'?'外部参考文献':'团队成果')}</p>
+{detail&&<>
 {p.note&&<section><h2>{tr('阅读线索')}</h2><p>{tr(p.note)}</p></section>}
 <section><h2>{tr('相关研究方向')}</h2><ul>{related(p.topics).map(t=><li><a href={topicURL(t)}>{tr(t.name)}</a></li>)}</ul></section></>}
 </li>)}

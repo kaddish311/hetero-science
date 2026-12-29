@@ -1,12 +1,12 @@
 ---
 import {locale} from './locale.mjs';
-const {tr}=locale(Astro.url);
-import {team,external} from './model.mjs';
+import {papers} from './model.mjs';
 import Papers from './Papers.astro';
+const {tr}=locale(Astro.url);
 const {home=false}=Astro.props;
-const pick=list=>home?list.filter(p=>p.featured):list;
+const items=papers.filter(p=>!home||p.featured).sort((a,b)=>b.year-a.year);
 ---
-{(home?[team]:[team,external]).map((list,i)=>pick(list).length>0&&<section class="band">
-<h2>{tr(i?'外部参考文献':home?'代表成果':'团队成果')}</h2>
-<Papers items={pick(list)}/>
-</section>)}
+{items.length>0 ? <section class="band">
+  {home&&<h2>{tr('代表成果')}</h2>}
+  <Papers {items}/>
+</section> : !home&&<p class="note">{tr('暂无公开的团队论文。')}</p>}

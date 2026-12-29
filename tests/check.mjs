@@ -20,10 +20,11 @@ await Promise.all(Array.from({length:3},async()=>{
   const r=tasks.shift();
   const resp=await p.goto(base+r);
   if(!r||r==='en/')assert.equal(await p.locator('.intro a[href="#research"],.intro a[href$="resources/"]').count(),0);
-  if(/^(en\/)?(research|results|people|contributions|resources|connect)\/$/.test(r)){
+  if(/^(en\/)?(research|people|publications|resources|connect)\/$/.test(r)){
    assert.equal(await p.locator('article h1').count(),0);
    assert.equal(await p.locator('.crumb h1').innerText(),await p.locator('.strip [aria-current]').innerText());
   }
+  assert.equal(await p.locator('a,button').evaluateAll(nodes=>nodes.filter(a=>getComputedStyle(a).textDecorationLine==='underline'&&!a.matches('.foot a,.paper-title a,.doi,.bibliography a')).length),0);
   const isEn=r.startsWith('en/');
   assert.equal(await p.locator('#language').evaluate(el=>el.href),base+(isEn?r.slice(3):'en/'+r));
   if(isEn)assert(!/[\u4e00-\u9fff]/.test(await p.evaluate(()=>document.body.innerText.replace('中文',''))),r);
@@ -51,7 +52,7 @@ await Promise.all(Array.from({length:3},async()=>{
       return {passes:res.passes.length,incomplete:res.incomplete.map(v=>v.id),violations:res.violations.map(v=>[v.id,v.nodes.map(x=>x.target)])}});
      log.axe.push({r,...result});
     }
-    if(zoom===100||width===320&&['','papers/fourier-neural-operator/'].includes(r))await p.screenshot({path:'review/'+(r.replaceAll('/','-')||'home-')+width+'-'+zoom+'.png',fullPage:true});
+    if(zoom===100||width===320&&['','publications/'].includes(r))await p.screenshot({path:'review/'+(r.replaceAll('/','-')||'home-')+width+'-'+zoom+'.png',fullPage:true});
    }
   }
  }
@@ -73,12 +74,12 @@ for(const prefix of ['', 'en/']){
  await p.goto(base+prefix);
  assert.equal(await p.locator('main .members,main #members').count(),0);
  assert.equal(await p.locator('.reading h2').first().innerText(),prefix?'Recent Work':'近期成果展示');
- for(const path of ['people/','contributions/','connect/']){
+ for(const path of ['people/','publications/','connect/']){
   await p.locator('.strip a[href$="'+path+'"]').click();
   assert.equal(p.url(),base+prefix+path);
   assert.equal(await p.locator('.strip a[aria-current]').innerText(),await p.locator('h1').innerText());
   if(path==='people/')assert.equal(await p.locator('.members li').count(),2);
-  if(path==='contributions/')assert.equal(await p.locator('.work li').count(),2);
+  if(path==='publications/')assert.equal(await p.locator('.papers>li').count(),papers.length);
  }
 }
 await p.goto(base);
@@ -104,34 +105,27 @@ await p.goto(base+'resources/');
 assert.equal(await p.locator('a[href*="/issues"]').count(),1);
 assert.equal(await p.locator('footer a[href*="/issues"]').count(),1);
 log.flows.push('cover-hover-directions-search-footer');
-await p.goto(base+'results/');
-await p.locator('.papers h3 a[href*="sparse-matrix"]').click();assert(p.url().endsWith('papers/sparse-matrix/'));
-await p.locator('[data-copy]').click();await p.getByText('已复制引用').first().waitFor();
-const clip=await p.evaluate(()=>navigator.clipboard.readText());
-assert(clip.includes(papers[0].doi)&&clip.includes(papers[0].title)&&clip.includes(papers[0].authors.join(', ')));
-await p.locator('.detail a[href$="research/#heterogeneous"]').click();assert(p.url().endsWith('research/#heterogeneous'));await p.goBack();assert(p.url().endsWith('papers/sparse-matrix/'));log.flows.push('direction-paper-copy-direction-history');
-await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:null,configurable:true}));await p.locator('[data-copy]').click();assert(await p.locator('textarea').isVisible());log.flows.push('clipboard-fallback');
+assert(!pages.some(r=>/(^|\/)(results|contributions)\//.test(r)));
+log.flows.push('no-legacy-lists');
 await p.goto(base+'visual/');await p.locator('[data-pick]').nth(1).click();await p.locator('input[type=range]').focus();await p.keyboard.press('ArrowRight');
 assert.equal(await p.locator('output').innerText(),'51%');
 const download=p.waitForEvent('download');await p.click('#save-plot');assert.equal((await download).suggestedFilename(),'surface-2-51.png');
 await p.reload();assert.equal(await p.locator('output').innerText(),'51%');await p.click('#reset');assert.equal(await p.locator('output').innerText(),'50%');log.flows.push('canvas-change-export-reload-reset');
-await p.goto(base+'papers/fourier-neural-operator/');await p.setViewportSize({width:320,height:568});
+await p.goto(base+'publications/');await p.setViewportSize({width:320,height:568});
 const stress=await p.evaluate(()=>{
  document.documentElement.style.fontSize='200%';
- for(const sel of ['h1','.authors','.doi'])document.querySelector(sel).textContent+='X'.repeat(240);
+ for(const sel of ['h1'])document.querySelector(sel).textContent+='X'.repeat(240);
  return document.documentElement.scrollWidth===320;
 });
 assert(stress);log.flows.push('long-unbroken-strings');
 await p.goto(base);await p.setViewportSize({width:320,height:568});
 await p.evaluate(()=>document.documentElement.style.fontSize='200%');await p.click('#find');
 assert(await p.evaluate(()=>{const e=document.querySelector('dialog');return e.scrollWidth<=e.clientWidth+1}));log.flows.push('dialog-200');
-await p.fill('dialog input','Kovachki');await p.keyboard.press('Enter');await p.waitForURL('**/papers/fourier-neural-operator/');log.flows.push('search-author');
+await p.fill('dialog input','论文列表');await p.keyboard.press('Enter');await p.waitForURL('**/publications/');log.flows.push('search-publications');
 await p.goto(base+'research/#ai');await p.click('#language');await p.waitForURL('**/en/research/#ai');
 await p.goto(base+'en/');await p.fill('#keywords','grid spacing');await p.press('#keywords','Enter');await p.press('dialog input','Enter');await p.waitForURL('**/en/research/#numerics');
-await p.goto(base+'en/papers/fourier-neural-operator/');await p.click('[data-copy]');await p.getByText('Citation copied').waitFor();
-assert((await p.evaluate(()=>navigator.clipboard.readText())).includes('Preprint'));
 await p.goto(base+'en/visual/?value=75#figure-2');await p.click('#language');await p.waitForURL(base+'visual/?value=75#figure-2');
-assert.equal(await p.inputValue('#parameter'),'75');log.flows.push('bilingual-anchor-search-citation-plot');
+assert.equal(await p.inputValue('#parameter'),'75');log.flows.push('bilingual-anchor-search-plot');
 }finally{
  await b.close();
  fs.writeFileSync('review/checks.json',JSON.stringify(log,null,2));

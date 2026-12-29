@@ -15,7 +15,7 @@
 
 统一编辑 src/data.mjs。在 src/model.mjs 中校验关键字段并生成链接。以下示例均为编辑说明，带占位符的记录必须先替换并核实，不能直接发布。仅在有对应数据时构建成员、联系、新闻和成果区。实际搜索、首页、方向关联、文献详情和复制文本由同一批记录生成。
 
-1. 首页精选仅收录 scope 为 team 且 featured 为 true 的已核实成果。已有两篇文献均为外部资料，不能将其改成团队作品。资源没有出处时，省略 resources 或填空数组。少量记录直接展示，站内搜索支持题名、作者、DOI 和研究方向；无额外筛选器。
+1. 首页精选仅收录 scope 为 team 且 featured 为 true 的已核实成果。资源没有出处时，省略 resources 或填空数组。少量记录直接展示，站内搜索支持题名、作者、DOI 和研究方向；无额外筛选器。
 2. 新增论文时保持作者原序。期刊或会议的出版版本与预印本按实际引用的版本录入。status 为“预印本”“已接收”或“正式发表”。doi 只写已核实的标识符，不含网址，页面自动补全 URL。团队作品另需可核实归属的 attribution。示例结构如下。
 
 ```js
@@ -45,7 +45,6 @@
 ## 资料与待补项
 
 - 现有原站版本 [62d6c1f](https://github.com/kaddish311/hetero-science/tree/62d6c1f36784e39f0375a384b6139c4e99f745d7/src) 的 content.ts、collections.ts 提供团队名称、研究范围、方法和资源。首页算例是据此编辑的研究示例，不宣称已有特定项目、设备或实验结论。
-- [SuiteSparse 引用说明](https://sparse.tamu.edu/about) 提供 Davis 和 Hu 的题录与 DOI。[arXiv 版本记录](https://arxiv.org/abs/2010.08895) 提供另一篇论文的作者、DOI 和版本信息。引用 2021 年 v3，首稿为 2020 年；此处状态仅描述引用的版本。方法页按内容相关性推荐阅读，不认定成果归属。
 - 结构参考 [Horizon Lab](https://horizon-lab.org/)、[上海交大 SAIL](https://www.cs.sjtu.edu.cn/sail/index-cn.html)、[理研 R-CCS](https://www.r-ccs.riken.jp/en/research/labs/hpaisrt/index.html)。未移用其机构身份、团队名单、图片、论文或奖项。
 - 待提供或确认：正式组名和隶属单位、各方向负责人及公开联系方式、在组及校友授权名册、团队成果及归属凭证、当期招生年份与条件、材料、截止日期与官方渠道、可发布新闻、备案资料。当前没有可用的团队联系渠道。GitHub Issues 仅用于反馈网站问题。
 - 本地根路径预览启动后运行 npm test，检查结果写入 review/checks.json。
@@ -54,6 +53,6 @@
 
 ## 双语维护
 
-中文使用根路径，英文使用 en/。在 src/en.json 中为中文内容添加对应译文，例如 "团队贡献": "Contributions"。修改中文正文时同步修改该文件的键，缺译时回退到原文。英文组名为暂译。src/locale.mjs 生成语言链接，公共图片、脚本请使用 asset，站内页面使用 link。页眉矢量标志在 public/lab-mark.svg。
+中文使用根路径，英文使用 en/。在 src/en.json 中为中文内容添加对应译文，例如 "论文列表": "Publications"。修改中文正文时同步修改该文件的键，缺译时回退到原文。英文组名为暂译。src/locale.mjs 生成语言链接，公共图片、脚本请使用 asset，站内页面使用 link。页眉矢量标志在 public/lab-mark.svg。
 
-团队贡献页和首页共用 src/data.mjs 的 contributions 数组。将 recent 设为 false 可只在贡献页保留该项。联系页读取 lab.contact、lab.contactSource 及在组成员的公开联系方式。
+首页近期成果展示使用 contributions 数组，论文列表只读取 papers 数组。联系页读取 lab.contact、lab.contactSource 及在组成员的公开联系方式。
