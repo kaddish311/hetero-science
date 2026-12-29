@@ -1,0 +1,16 @@
+---
+import {locale} from './locale.mjs';
+const {tr,asset}=locale(Astro.url);
+
+const kinds=[['波场叠加','相位','改变一组波的相位，可以观察各处波峰的增强和抵消。'],['高斯曲面','宽度','两个峰的位置不变，增大宽度会使两峰间的低谷变浅。'],['径向振荡','频率','频率越高，围绕中心的相邻波峰越密集。']];
+---
+<p>{tr('下图用数学函数生成，横向坐标和高度均为无量纲的相对值。滑块百分比表示参数在可调范围内的位置。图像仅演示函数形态，不代表实测数据。')}</p>
+<div class="lab">
+<div class="tabs inline">{kinds.map(([name],i)=><button disabled data-pick aria-pressed={i===0?'true':'false'}>{tr(name)}</button>)}</div>
+<div class="plot"><canvas data-field role="img" aria-label={tr('波场叠加')} aria-describedby="caption"></canvas></div>
+<div id="caption" aria-live="polite">{kinds.map(([name,param,desc],i)=><p hidden={i>0} data-slide={tr(name)} data-param={tr(param)}>{tr(desc)}</p>)}</div>
+<div class="controls"><label for="parameter">{tr('相位')}</label><input disabled id="parameter" type="range" min="0" max="100" value="50"/><output for="parameter">50%</output><button disabled id="reset">{tr('重置')}</button></div>
+<button disabled class="primary" id="save-plot">{tr('下载当前图像')}</button>
+</div>
+<noscript>{tr('启用 JavaScript 可调节曲面并下载图像。')}</noscript>
+<script is:inline src={asset('field.js')} defer></script>

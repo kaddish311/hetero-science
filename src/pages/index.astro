@@ -1,0 +1,28 @@
+---
+import {locale} from '../locale.mjs';
+const {tr,asset,link}=locale(Astro.url);
+import Layout from '../Layout.astro';
+import Areas from '../Areas.astro';
+import Reading from '../Reading.astro';
+import Contributions from '../Contributions.astro';
+import {news,canJoin,joinLabel} from '../model.mjs';
+---
+<Layout>
+<div class="columns">
+<section class="intro">
+<img class="cover" src={asset("cover.svg")} width="1120" height="360" alt={tr('波场曲面网格示意图')}/>
+<h1>{tr('团队简介')}</h1>
+<p>{tr('异构超级科学智算团队的研究涉及异构计算、并行软件与科学智能。我们研究大规模稀疏线性方程组的求解方法，重点考察 CPU 与 GPU 之间的任务分配。')}</p>
+<p>{tr('稀疏矩阵每行的非零元素数目往往不同。按行数平均分配任务，有的处理器会提前完成，有的仍在运算。即使计算负载均衡，处理器之间的数据传输也可能抵消并行带来的收益。')}</p>
+<p>{tr('因此，我们从矩阵的稀疏结构出发，比较不同的任务划分和数据布局，同时考察求解时间、通信开销与数值误差。')}</p>
+{canJoin&&<div class="inline"><a href={link('connect/')}>{tr(joinLabel)}</a></div>}
+</section>
+<aside id="research"><Areas/></aside>
+<div class="reading">
+<section class="band"><h2>{tr('近期成果展示')}</h2>
+<Contributions recent/>
+</section>
+<Reading home/>
+{news.length>0&&<section class="band"><h2>{tr('新闻动态')}</h2><ul>{news.map(n=><li><time>{n.date}</time> <a href={n.source}>{tr(n.title)}</a></li>)}</ul></section>}</div>
+</div>
+</Layout>

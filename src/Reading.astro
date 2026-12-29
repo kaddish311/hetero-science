@@ -1,0 +1,12 @@
+---
+import {locale} from './locale.mjs';
+const {tr}=locale(Astro.url);
+import {team,external} from './model.mjs';
+import Papers from './Papers.astro';
+const {home=false}=Astro.props;
+const pick=list=>home?list.filter(p=>p.featured):list;
+---
+{(home?[team]:[team,external]).map((list,i)=>pick(list).length>0&&<section class="band">
+<h2>{tr(i?'外部参考文献':home?'代表成果':'团队成果')}</h2>
+<Papers items={pick(list)}/>
+</section>)}

@@ -1,0 +1,13 @@
+---
+import {locale} from './locale.mjs';
+import {contributions} from './data.mjs';
+const {tr,link}=locale(Astro.url);
+const {recent=false}=Astro.props;
+---
+<ul class="work">
+{contributions.filter(c=>!recent||c.recent).map(c=><li>
+  <a href={link(c.path)}>{tr(c.title)}</a>
+  <p>{tr(c.summary)}</p>
+  {!recent&&<p>{tr(c.detail)}</p>}
+</li>)}
+</ul>

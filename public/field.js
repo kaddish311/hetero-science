@@ -11,7 +11,7 @@
   const rgb=hex=>hex.slice(1).match(/../g).map(pair=>parseInt(pair,16)).join(',');
   const slateRGB=rgb(slate), accentRGB=rgb(accent), hazeRGB=rgb(haze);
   const explorer=canvas.closest('.lab');
-  if(explorer)explorer.hidden=false;
+  if(explorer)explorer.querySelectorAll('button,input').forEach(el=>el.disabled=false);
   const slider = document.querySelector('#parameter');
   const slides = Array.from(document.querySelectorAll('[data-slide]'));
   let current = 0, frame, lastDraw;
@@ -87,7 +87,10 @@
     }
     dust(w*h/2200);
   }
-  function queue(){cancelAnimationFrame(frame); frame=requestAnimationFrame(draw)}
+  function queue(){
+    if(frame !== undefined)return;
+    frame=requestAnimationFrame(()=>{frame=undefined;draw()});
+  }
   function save(){
     if(!slider)return;
     const url=new URL(location.href);
@@ -117,6 +120,7 @@
     queue();
   }
   document.querySelectorAll('[data-pick]').forEach((btn,i)=>btn.addEventListener('click',()=>{
+    if(i===current)return;
     select(i);save();
   }));
   slider?.addEventListener('input',()=>{
@@ -126,11 +130,12 @@
   document.querySelector('#reset')?.addEventListener('click',()=>{select(current);save()});
   document.querySelector('#save-plot')?.addEventListener('click',()=>{
     draw();
+    const filename='surface-'+(current+1)+'-'+slider.value+'.png';
     canvas.toBlob(blob=>{
       if(!blob)return;
       const url=URL.createObjectURL(blob);
       const link=document.createElement('a');
-      link.href=url;link.download='surface-'+(current+1)+'-'+slider.value+'.png';
+      link.href=url;link.download=filename;
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),10000);
     });

@@ -1,87 +1,128 @@
 ---
-import {team,repo,home,sections,groups,href,translate,registration} from './content';
-import type {Lang,Link,Menu} from './content';
-import Icon from './Icon.astro';
-import {articles} from './collections';
+import {locale} from './locale.mjs';
+const {english,tr,asset,link,alternate,topicURL,paperURL}=locale(Astro.url);
+import {lab,nav,topics,papers,people} from './model.mjs';
 import './style.css';
-interface Props {lang:Lang;page:Link;section?:Menu}
-const {lang,page,section}=Astro.props;
-const alt=lang==='zh'?'en':'zh';
-const t=translate(lang);
-const brand=t(team);
-const path=page.path;
-const homeLabel=t(['异构计算、并行软件与科学智能','Heterogeneous computing, parallel software and AI for science']);
-const search=t(['站内搜索','Search']);
-const menus=sections.filter(s=>!s.path.startsWith('#'));
-const shortcuts=[home,...sections.filter(s=>s.path.startsWith('#'))];
-const quickLabel=t(['快捷导航','Quick links']);
-const entries=sections.flatMap(s=>[
-  {item:s,parent:t(home.label)},
-  ...s.children.map(item=>({item,parent:t(s.label)})),
-  ...(s.path==='#research'?groups.flatMap(g=>g.topics.map(item=>({item,parent:t(g.label)}))):[])
-]);
+const {title,active=''}=Astro.props;
+const parent=nav.find(([url,name])=>url&&url===active&&title!==name);
+const index=[...nav.map(([url,name])=>[link(url),name,'']),...topics.map(t=>[topicURL(t),t.name,tr(t.summary)]),...papers.map(p=>[paperURL(p),p.title,p.authors.join(' ')+' '+p.venue+' '+(p.doi||'')]),...people.map(m=>[link('people/#'+m.id),m.name,m.role]),[link('visual/'),'科学可视化',tr('曲面 高斯 波场')]];
 ---
 <!doctype html>
-<html lang={lang==='zh'?'zh-CN':'en'}>
-  <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-    <meta name="description" content={path?(t(articles[path].intro)||t(page.label)):homeLabel}/>
-    <meta name="theme-color" content="#FDFEFE"/>
-    <link rel="canonical" href={new URL(href(lang,path), Astro.site)}/>
-    <link rel="alternate" hreflang="zh-CN" href={new URL(href('zh',path),Astro.site)}/>
-    <link rel="alternate" hreflang="en" href={new URL(href('en',path),Astro.site)}/>
-    <title>{path?t(page.label)+' · ':''}{brand}</title>
-  </head>
-  <body id="top">
-    <a class="skip" href="#main">{t(['跳到正文','Skip to content'])}</a>
-    <header>
-      <div class="wrap bar">
-        <a class="brand" href={href(lang)}>{brand}</a>
-        <nav id="nav" aria-label={t(['主导航','Main navigation'])}>
-          {menus.map((s,i)=>
-            <details class="menu-group" name="top-menu">
-              <summary class="primary expand" aria-controls={'sub'+i} aria-current={s.path===section?.path?'location':undefined}>{t(s.label)}</summary>
-              <div class="sub" id={'sub'+i}>
-                <div class="wrap sub-links">
-                  {s.children.map(c=><a href={href(lang,c.path)} aria-current={c.path===path?'page':undefined}>{t(c.label)}</a>)}
-                </div>
-              </div>
-            </details>)}
-        </nav>
-        <div class="tools">
-          <button id="search" aria-haspopup="dialog" aria-label={search} title={search}><Icon icon="search" size={21}/></button>
-          <a id="language" href={href(alt,path)} hreflang={alt} aria-label={t(['EN · 切换到英文','ZH · Switch to Chinese'])}><Icon icon="globe" size={17}/>{alt.toUpperCase()}</a>
-          <button id="menu" aria-controls="shortcuts" aria-expanded="false" aria-label={quickLabel} title={quickLabel}><Icon icon="menu"/><Icon icon="close"/></button>
-          <nav id="shortcuts" class="sub" aria-label={quickLabel} hidden>
-            <div class="wrap sub-links">
-              {shortcuts.map(item=><a href={href(lang,item.path)} aria-current={item.path===''?(!path?'page':undefined):section?.path===item.path?'location':undefined}>{t(item.label)}</a>)}
-            </div>
-          </nav>
-        </div>
-      </div>
-    </header>
-    <main id="main"><slot/></main>
-    <footer>
-      <div class="wrap foot">
-        <a href={href(lang)} class="brand">{brand}</a>
-        <a href={repo} target="_blank" rel="noopener">{t(['网站源码','Source code'])}<Icon icon="diagonal" size={14}/></a>
-        <a href={repo+'/issues'} target="_blank" rel="noopener">{t(['网站反馈','Feedback'])}<Icon icon="diagonal" size={14}/></a>
-        <a href="#top">{t(['返回顶部','Back to top'])}<Icon icon="up" size={16}/></a>
-      </div>
-      <div class="wrap registration" id="registration">
-        {registration.link&&t(registration.number)&&<a href={registration.link} rel="noopener" target="_blank">{t(registration.number)}</a>}
-      </div>
-    </footer>
-    <dialog aria-label={search} data-index={href('zh','files/search-'+lang+'.json')}>
-      <div class="input"><Icon icon="search" size={22}/><input type="search" aria-label={search} autocomplete="off" placeholder={t(['搜索栏目、工具或正文','Search pages, tools and text'])}/><button aria-label={t(['关闭搜索','Close search'])}><Icon icon="close"/></button></div>
-      <div class="results">
-        {entries.map(({item,parent})=><a href={href(lang,item.path)} data-article={!('children' in item)&&articles[item.path]?item.path:undefined} data-terms={!('children' in item)&&articles[item.path]?.terms?t(articles[item.path].terms):undefined}><span>{t(item.label)}</span><small>{parent}</small></a>)}
-        <p role="status" hidden>{t(['未找到相关内容','No matching results'])}</p>
-      </div>
-    </dialog>
-    <script>
-      import './navigation';
-    </script>
-  </body>
-</html>
+<html lang={english?'en':'zh-CN'}><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"/>
+<meta name="theme-color" content="#ffffff"/><title>{title?tr(title)+' · '+tr(lab.name):tr(lab.name)}</title>
+<meta name="description" content={english?tr(lab.name)+' · '+(tr(title)||'Research on heterogeneous computing, parallel software and AI for science.'):lab.name+'研究异构计算、并行软件与科学智能。'+(title||'了解研究问题、计算方法和相关文献。')}/>
+</head><body id="top">
+<a class="skip" href="#main">{tr('跳至正文')}</a>
+<header>
+<div class="wrap mast">
+<a class="brand" href={link()}>
+  <img src={asset('lab-mark.svg')} width="48" height="56" alt="" />
+  <span>{tr(lab.name)}</span>
+</a>
+{lab.institution&&<a href={lab.institutionUrl}>{lab.institution}</a>}
+<div class="utilities">
+<form class="lookup" role="search">
+<input id="keywords" aria-label={tr('站内关键词')} type="search" enterkeyhint="search" disabled/>
+<button id="find" disabled aria-haspopup="dialog"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7.5"/><path d="M16 16l6 6"/></svg>{tr('搜索')}</button>
+</form>
+<a id="language" href={alternate} lang={english?'zh-CN':'en'} hreflang={english?'zh-CN':'en'}>{english?'中文':'English'}</a>
+</div>
+</div>
+<div class="strip"><nav class="wrap" aria-label={tr('主导航')}>{nav.map(([url,name])=><a href={link(url)} aria-current={active===url?'page':undefined}>{tr(name)}</a>)}</nav></div>
+</header>
+<main class="wrap" tabindex="-1" id="main">
+{title&&<nav aria-label={tr('当前位置')} class="crumb"><a href={link()}>{tr('首页')}</a><span aria-hidden="true">/</span>{parent&&<><a href={link(parent[0])}>{tr(parent[1])}</a><span aria-hidden="true">/</span></>}{parent?<span aria-current="page">{tr(title)}</span>:<h1 aria-current="page">{tr(title)}</h1>}</nav>}
+<slot/>
+</main>
+<footer><div class="wrap foot"><span>{tr(lab.name)}</span>{lab.registration&&lab.registrationUrl&&<a href={lab.registrationUrl}>{lab.registration}</a>}<a href={lab.feedback}>{tr('网站反馈')} ↗</a><a href="#top">{tr('返回顶部')} ↑</a></div></footer>
+<dialog aria-label={tr('站内搜索')}><div class="searchbar"><input type="search" enterkeyhint="search" autocapitalize="none" aria-label={tr('搜索方向、文献或作者')} placeholder={tr('搜索方向、文献或作者')}/><button id="close">{tr('关闭')}</button></div>
+<p role="status"></p><ul>{index.map(([url,name,terms])=><li data-terms={terms}><a href={url}>{tr(name)}</a></li>)}</ul>
+</dialog>
+<script is:inline>
+const isEnglish=document.documentElement.lang==='en';
+const language=document.querySelector('#language');
+function syncLanguage(){language.search=location.search;language.hash=location.hash}
+syncLanguage();window.addEventListener('hashchange',syncLanguage);
+// Let native fragment navigation handle history and focus.
+const motionAllowed=matchMedia('(prefers-reduced-motion: no-preference)');
+document.querySelector('footer a[href="#top"]').addEventListener('click',e=>{
+ const root=document.documentElement;
+ root.classList.remove('returning');
+ if(!e.detail||e.button||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!motionAllowed.matches)return;
+ root.classList.add('returning');
+ requestAnimationFrame(()=>root.classList.remove('returning'));
+});
+for(const button of document.querySelectorAll('#find,.primary,.tabs button,#reset,#close,[data-copy]')){
+ const release=()=>button.removeAttribute('data-press');
+ button.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&e.button===0)button.setAttribute('data-press','');
+ });
+ window.addEventListener('pointerup',release,true);
+ window.addEventListener('pointercancel',release,true);
+ window.addEventListener('blur',release);
+ button.addEventListener('pointerleave',release);
+ button.addEventListener('keydown',release);
+}
+const findButton=document.querySelector('#find'), box=document.querySelector('dialog'), query=box.querySelector('input');
+if(box.showModal){
+ const keywords=document.querySelector('#keywords');
+ keywords.disabled=findButton.disabled=false;
+ box.addEventListener('close',()=>{keywords.value=query.value});
+ const filter=()=>{
+  const parts=query.value.toLowerCase().trim().split(/\s+/);
+  let count=0;
+  for(const item of box.querySelectorAll('li')){
+   item.hidden=!parts.every(key=>(item.textContent+' '+item.dataset.terms).toLowerCase().includes(key));
+   if(!item.hidden)count++;
+  }
+  box.querySelector('ul').scrollTop=0;box.querySelector('p').textContent=isEnglish?(count?count+(count===1?' result':' results'):'No results. Try a different search.'):count?'找到 '+count+' 项':'没有匹配内容，请修改或清空搜索词。';
+ };
+ findButton.form.onsubmit=e=>{e.preventDefault();query.value=keywords.value;document.documentElement.style.setProperty('--scroll-space',(innerWidth-document.documentElement.clientWidth)+'px');box.showModal();query.focus();query.select();filter()};
+ query.oninput=filter; box.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){e.preventDefault();box.close()}});
+ box.querySelector('#close').onclick=()=>box.close();
+ const outside=e=>{
+  const rect=box.getBoundingClientRect();
+  return e.clientX<rect.left||e.clientX>=rect.right||e.clientY<rect.top||e.clientY>=rect.bottom;
+ };
+ let backdropStart=false;
+ box.onpointerdown=e=>{backdropStart=e.isPrimary&&e.button===0&&outside(e)};
+ box.onpointercancel=()=>{backdropStart=false};
+ box.onclick=e=>{
+  if(e.target.closest('a')||(backdropStart&&e.detail&&outside(e)))box.close();
+  backdropStart=false;
+ };
+ query.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)box.querySelector('li:not([hidden]) a')?.click()};
+}
+for(const btn of document.querySelectorAll('[data-copy]')){
+ btn.disabled=false;
+ const field=btn.parentNode.querySelector('textarea'),status=btn.parentNode.querySelector('[role=status]');
+ let revision=0,timer;
+ btn.onclick=async e=>{
+  const request=++revision;
+  let message;
+  try{
+   await navigator.clipboard.writeText(field.value);
+   if(request!==revision)return;
+   field.hidden=true;
+   message=isEnglish?'Citation copied':'已复制引用';
+  }catch{
+   if(request!==revision)return;
+   field.hidden=false;field.focus();field.select();
+   message=isEnglish?'Citation selected. Copy it manually.':'引用已选中，请手动复制。';
+  }
+  clearTimeout(timer);
+  status.textContent=message;
+  status.toggleAttribute('data-pointer',e.detail>0);
+  status.setAttribute('data-visible','');
+  timer=setTimeout(()=>{
+   status.removeAttribute('data-visible');
+   if(!status.hasAttribute('data-pointer'))status.textContent='';
+  },3000);
+ };
+ status.addEventListener('transitionend',()=>{
+  if(!status.hasAttribute('data-visible'))status.textContent='';
+ });
+}
+</script>
+</body></html>

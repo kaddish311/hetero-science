@@ -1,0 +1,26 @@
+---
+import {locale} from './locale.mjs';
+const {english,tr}=locale(Astro.url);
+import {lab,people,calls} from './data.mjs';
+import {archive} from './model.mjs';
+---
+{lab.contact&&<div class="inline"><a href={lab.contact}>{tr('联系团队')} ↗</a><a href={lab.contactSource}>{tr('联系方式来源')} ↗</a></div>}
+{people.filter(m=>m.active&&m.contact).map(m=><div class="inline"><span>{tr(m.role)}　{tr(m.name)}</span><a href={m.contact}>{tr('联系')}{tr(m.name)} ↗</a><a href={m.source}>{tr('个人主页')} ↗</a></div>)}
+{[false,true].map(old=><section class="band" data-old={String(old)} hidden={!calls.some(c=>archive(c)===old)}>
+<h2>{tr(old?'往年与已截止通知':'当期申请')}</h2>
+{calls.filter(c=>archive(c)===old).map(c=><section data-deadline={c.deadline}>
+<h3>{c.year}{english?' · ':' 年 · '}{tr(c.title)}</h3>
+<dl><dt>{tr('申请条件')}</dt><dd>{tr(c.conditions)}</dd><dt>{tr('所需材料')}</dt><dd>{tr(c.materials)}</dd><dt>{tr('截止日期（北京时间）')}</dt><dd>{c.deadline}</dd></dl>
+<div class="inline">{!old&&<a data-channel href={c.channel}>{tr('申请渠道')} ↗</a>}<a href={c.source}>{tr('原始通知')} ↗</a></div>
+</section>)}</section>)}
+<script is:inline>
+function updateCalls(){
+ const current=document.querySelector('[data-old=false]'),old=document.querySelector('[data-old=true]');
+ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+ for(const node of current.querySelectorAll('[data-deadline]'))if(node.dataset.deadline<day){
+ node.querySelector('[data-channel]')?.remove();old.append(node);old.hidden=false;
+ }
+ current.hidden=!current.querySelector('[data-deadline]');
+}
+updateCalls();window.addEventListener('pageshow',updateCalls);setInterval(updateCalls,60000);
+</script>

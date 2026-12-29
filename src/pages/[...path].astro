@@ -1,34 +1,66 @@
 ---
-import {pages, sectionOf, groups, translate, href} from '../content';
-import type {Lang, Link} from '../content';
-import Drawing from '../Drawing.astro';
+import {locale} from '../locale.mjs';
+const {english,tr,link}=locale(Astro.url);
+import {topics,papers,people,lab,canJoin,listLabel,joinLabel,members,team,external} from '../model.mjs';
+import Contributions from '../Contributions.astro';
+import {materials,sampleMembers} from '../data.mjs';
+import Papers from '../Papers.astro';
+import Reading from '../Reading.astro';
+import People from '../People.astro';
 import Layout from '../Layout.astro';
-import Home from '../views/Home.astro';
-import Section from '../views/Section.astro';
-
+import Join from '../Join.astro';
+import Directions from '../Directions.astro';
+import Visual from '../Visual.astro';
 export function getStaticPaths(){
-  return (['zh','en'] as const).flatMap(lang=>pages.map(page=>{
-    const path=(lang==='en'?'en/':'')+page.path;
-    return {params:{path:path.slice(0,-1)||undefined},props:{lang,page}};
-  }));
+ const route=(path,title,active=path+'/',extra={})=>({params:{path},props:{title,active,...extra}});
+ const pages=[route('research','研究方向'),...topics.map(t=>route('research/'+t.id,t.name,'research/',{topic:t})),
+ ...(papers.length?[route('results',listLabel),...papers.map(p=>route('papers/'+p.id,'文献详情','results/',{paper:p}))]:[]),
+ route('people','团队成员'),route('contributions','团队贡献'),route('connect','联系我们'),
+ route('resources','学术资源'),route('visual','科学可视化','resources/')];
+ return [...pages,...pages.map(({params,props})=>({params:{path:'en/'+params.path},props}))];
 }
-interface Props {lang:Lang;page:Link}
-const {lang,page}=Astro.props;
-const t=translate(lang);
-const section=sectionOf(page.path);
-const group=groups.find(g=>g.topics.some(topic=>topic.path===page.path));
+const {title,active,topic,paper}=Astro.props;
+const path=Astro.params.path.replace(/^en\//,'');
+const ids=topic?[topic.id]:paper?.topics||[];
+const peopleForPage=members(ids);
 ---
-<Layout {lang} {page} {section}>
-  {!section ? <Home {lang}/> : <>
-    <div class="mast"><div class="wrap reading">
-      <nav class="crumbs" aria-label={t(['当前位置','Breadcrumb'])}>
-        <a href={href(lang)}>{t(['首页','Home'])}</a>
-        {section.path.startsWith('#')?<a href={href(lang,section.path)}>{t(section.label)}</a>:<span class="ancestor">{t(section.label)}</span>}
-        {group && <a href={href(lang,'#'+group.id)}>{t(group.label)}</a>}
-        <span aria-current="page">{t(page.label)}</span>
-      </nav>
-      <div class="title-line"><h1>{t(page.label)}</h1>{page.icon&&<div class="emblem"><Drawing id={page.icon}/></div>}</div>
-    </div></div>
-    <Section {lang} {page} {section}/>
-  </>}
+<Layout {title} {active}>
+<article class:list={{directions:path==='research'}}>
+{!paper&&active!==path+'/'&&<h1>{tr(title)}</h1>}
+{path==='research'&&<Directions/>}
+{topic&&<>
+<p class="problem">{tr(topic.summary)}</p>
+<section class="band"><h2>{tr('研究方法与材料')}</h2>
+{topic.methods.map(s=><p>{tr(s)}</p>)}
+<div class="inline">{topic.materials.map(id=><a href={materials[id][1]}>{tr(materials[id][0])} ↗</a>)}</div>
+</section>
+{[team,external].map((all,i)=>{
+ const items=all.filter(p=>p.topics.includes(topic.id));
+ return items.length>0&&<section class="band"><h2>{tr(i?'外部参考文献':'相关成果')}</h2><Papers {items}/></section>
+})}
+</>}
+{paper&&<Papers items={[paper]} detail/>}
+{(topic||paper)&&peopleForPage.length>0&&<People items={peopleForPage}/>}
+{path==='results'&&<Reading/>}
+{path==='people'&&(people.length?<People items={people}/>:<div class="members">
+<p class="note">{tr('以下姓名与简介均为虚构示例。')}</p>
+<ul>{sampleMembers.map(m=><li>
+  <h3>{tr(m.name)}<span>{tr(m.role)}</span></h3>
+  <p>{tr(m.bio)}</p>
+</li>)}</ul>
+</div>)}
+{path==='contributions'&&<Contributions/>}
+{path==='connect'&&<>
+{!lab.contact&&!people.some(m=>m.active&&m.contact)&&<p>{tr('团队暂未公布联系方式。')}</p>}
+{canJoin&&<Join/>}
+</>}
+{path==='resources'&&<>
+<section class="band"><h2>{tr('科学计算工具')}</h2><ul><li><a href={link('visual/')}>{tr('交互曲面实验')}</a> {tr('调整相位、宽度和频率，比较三种曲面并下载图像。')}</li>
+<li><a href="https://sparse.tamu.edu/">{tr('SuiteSparse 稀疏矩阵集')} ↗</a> {tr('按应用领域、维度和非零元素数选取测试矩阵。')}</li></ul></section>
+<section class="band"><h2>{tr('标准与编程文档')}</h2><ul>{Object.values(materials).map(([name,url])=><li><a href={url}>{tr(name)} ↗</a></li>)}</ul></section>
+</>}
+{path==='visual'&&<Visual/>}
+{(topic||paper)&&<div class="inline end"><a href={link(active)}>{english?'← Back to ':'← 返回'}{tr(topic?'研究方向':listLabel)}</a>
+{canJoin&&!peopleForPage.length&&<a href={link('connect/')}>{tr(joinLabel)} →</a>}</div>}
+</article>
 </Layout>

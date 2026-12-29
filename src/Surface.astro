@@ -1,0 +1,40 @@
+---
+// Analytic wire mesh and projected contour lines. No measurement data.
+const n=50;
+const z=(u,v)=> 1.16*Math.exp(-((u-.20)**2/.065+(v+.04)**2/.18))+.70*Math.exp(-((u+.53)**2/.08+(v-.23)**2/.16))+.47*Math.exp(-((u-.62)**2/.11+(v-.5)**2/.10))-.31*Math.exp(-((u+.18)**2/.1+(v+.55)**2/.06));
+const pt=(u,v,h=0)=>[(285+151*u-114*v).toFixed(1),(240+47*u+63*v-141*h).toFixed(1)].join(',');
+const at=(i,j,h?:number)=>{let u=2*i/n-1,v=2*j/n-1;return pt(u,v,h??z(u,v)+.49)};
+const range=(count:number)=>Array.from({length:count},(_,i)=>i);
+const levels=range(7).map(i=>.07+.13*i);
+const contours=levels.map(level=>{
+ let d='';
+ for(let a=0;a<90;a++)for(let b=0;b<90;b++){
+  const x=a/45-1,y=b/45-1,h=1/45;
+  let ring=[[x,y],[x+h,y],[x+h,y+h],[x,y+h],[x,y]];
+  let line=[];
+  for(let k=0;k<4;k++){
+   let [u,v]=ring[k],[s,t]=ring[k+1],p=z(u,v)-level,q=z(s,t)-level;
+   if((p>0)!==(q>0))line.push(pt(u+(s-u)*p/(p-q),v+(t-v)*p/(p-q)));
+  }
+  if(line.length===2)d+='M'+line.join('L');
+ }
+ return d;
+});
+const strips=range(n).map(j=>{
+ const near=range(n+1).map(i=>at(i,j+1)), far=range(n+1).map(i=>at(i,j));
+ return {face:[...far,...near.slice().reverse()].join(' '),line:far.join(' '),cross:near.map((p,i)=>'M'+far[i]+'L'+p).join('')};
+});
+---
+<svg class="surface" viewBox="0 0 570 364" fill="none" aria-hidden="true" focusable="false">
+  <g stroke="#a7c2dd" stroke-width=".8">
+    {range(11).map(i=><path d={'M'+at(i*5,0,0)+'L'+at(i*5,n,0)+'M'+at(0,i*5,0)+'L'+at(n,i*5,0)}/>)}
+    {[[0,0],[0,n],[n,n],[n,0],[30,24]].map(([i,j])=><path stroke="#6089bc" stroke-dasharray="3 4" d={'M'+at(i,j,0)+'L'+at(i,j)}/>)}
+  </g>
+  {contours.map(d=><path stroke="#3b7db7" stroke-width="1" d={d}/>)}
+  {strips.map((r,j)=><g>
+    <polygon points={r.face} fill="#f5faff" fill-opacity=".9"/>
+    <polyline points={r.line} stroke={j%5===0?'#0e458e':'#2363af'} stroke-width={j%5===0?1.4:.8}/>
+    <path d={r.cross} stroke="#2881c2" stroke-width=".85"/>
+  </g>)}
+  <polyline points={range(n+1).map(i=>at(i,n)).join(' ')} stroke="#13488a" stroke-width="1.5"/>
+</svg>

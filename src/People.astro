@@ -1,0 +1,16 @@
+---
+import {locale} from './locale.mjs';
+const {tr,link,topicURL}=locale(Astro.url);
+import {related,canJoin,joinLabel} from './model.mjs';
+const {items}=Astro.props;
+---
+{[true,false].map(active=>{
+ const list=items.filter(m=>m.active===active);
+ return list.length>0&&<section class="band"><h2>{tr(active?'在组成员':'校友')}</h2>
+ {[...new Set(list.map(m=>m.role))].map(role=><section><h3>{tr(role)}</h3><ul>
+ {list.filter(m=>m.role===role).map(m=><li id={m.id}>
+ <a href={m.source}>{tr(m.name)}</a>{m.lead&&active&&tr('（方向负责人）')}
+ <div class="inline">{related(m.topics).map(t=><a href={topicURL(t)}>{tr(t.name)}</a>)}{active&&m.contact&&<a href={m.contact}>{tr('联系')}{tr(m.name)} ↗</a>}</div>
+ </li>)}</ul></section>)}</section>
+})}
+{canJoin&&<a class="next" href={link('connect/')}>{tr(joinLabel)} →</a>}
