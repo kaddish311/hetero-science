@@ -72,7 +72,7 @@ assert(await p.locator('main .papers').count()===0);
 assert(await p.locator('.cover').evaluate(el=>el.naturalWidth>0));
 for(const prefix of ['', 'en/']){
  await p.goto(base+prefix);
- assert.equal(await p.locator('main .members,main #members').count(),0);
+ assert.equal(await p.locator('main .members,main #members,main aside,main .areas').count(),0);
  assert.equal(await p.locator('.reading h2').first().innerText(),prefix?'Recent Work':'近期成果展示');
  for(const path of ['people/','publications/','connect/']){
   await p.locator('.strip a[href$="'+path+'"]').click();
@@ -89,12 +89,12 @@ for (const item of await p.locator('.work a').all()){
  assert.equal(await item.evaluate(el=>getComputedStyle(el).textDecorationLine),'underline');
 }
 log.flows.push('members-contribution-hover');
-const first=p.locator('.areas a').first();
+const first=p.locator('.strip a[href$="research/"]');
 assert.equal(await first.evaluate(el=>getComputedStyle(el).textDecorationLine),'none');
 await first.hover();
 assert.equal(await first.evaluate(el=>getComputedStyle(el).textDecorationLine),'underline');
 await first.click();
-assert(p.url().endsWith('research/#heterogeneous'));
+assert(p.url().endsWith('research/'));
 assert.equal(await p.locator('.direction svg').count(),6);
 assert.equal(await p.locator('article a,article button').count(),0);
 assert(!/[？?]/.test(await p.locator('article').innerText()));

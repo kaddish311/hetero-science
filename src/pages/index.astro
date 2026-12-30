@@ -2,13 +2,12 @@
 import {locale} from '../locale.mjs';
 const {tr,asset,link}=locale(Astro.url);
 import Layout from '../Layout.astro';
-import Areas from '../Areas.astro';
 import Reading from '../Reading.astro';
 import Contributions from '../Contributions.astro';
 import {news,canJoin,joinLabel} from '../model.mjs';
 ---
 <Layout>
-<div class="columns">
+<div class="home">
 <section class="intro">
 <img class="cover" src={asset("cover.svg")} width="1120" height="360" alt={tr('波场曲面网格示意图')}/>
 <h1>{tr('团队简介')}</h1>
@@ -17,7 +16,6 @@ import {news,canJoin,joinLabel} from '../model.mjs';
 <p>{tr('因此，我们从矩阵的稀疏结构出发，比较不同的任务划分和数据布局，同时考察求解时间、通信开销与数值误差。')}</p>
 {canJoin&&<div class="inline"><a href={link('connect/')}>{tr(joinLabel)}</a></div>}
 </section>
-<aside id="research"><Areas/></aside>
 <div class="reading">
 <section class="band"><h2>{tr('近期成果展示')}</h2>
 <Contributions/>

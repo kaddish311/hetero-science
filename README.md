@@ -39,7 +39,7 @@
 }
 ```
 
-5. 新闻在 news 中按新到旧填写 date、title、source。首页展示团队简介、方向索引和近期成果展示，再按资料情况展示代表成果和新闻。lab.registration 和 registrationUrl 仅在取得有效编号和链接后填写。
+5. 新闻在 news 中按新到旧填写 date、title、source。首页展示团队简介和近期成果展示，再按资料情况展示代表成果和新闻。lab.registration 和 registrationUrl 仅在取得有效编号和链接后填写。
 6. src/style.css 定义统一颜色、留白和列宽。首页占位图为 public/cover.svg，替换为照片时同步修改 src/pages/index.astro 的图片路径、宽高及替代文字。方向说明见 topics 的 summary，图示见 src/Directions.astro，id 同时用于站内搜索与页内链接。public/field.js 沿用现有交互绘图逻辑。资源页说明了对象、参数单位、来源和可观察变化。
 
 ## 资料与待补项
