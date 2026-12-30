@@ -1,5 +1,5 @@
 /* Academic text, rules and navigation */
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#282b2e;--heading:#1c2227;--accent:#285953;--muted-link:#3d4b51;--navy:#193653;--deep:#10263e;--link:#244f73;--line:#d7d9d7;--paper:#f6f6f3;--dim:#565e62;--song:"Songti SC","STSong",SimSun,serif;--color-slate:#2c4960;--color-accent:#628781;--color-haze:#897b66;scroll-padding:14px;color:var(--ink);font:100%/1.8 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ink:#24292d;--heading:#19252e;--accent:#266962;--muted-link:#394e59;--navy:#275479;--deep:#193d5c;--link:#225d89;--line:#c0cfd6;--paper:#f6f6f3;--dim:#52636d;--song:"Songti SC","STSong",SimSun,serif;--color-slate:#315c7c;--color-accent:#598b83;--color-haze:#897b66;scroll-padding:14px;color:var(--ink);font:100%/1.8 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,ul{margin:0}
 body{font-size:1.1rem;overflow-wrap:anywhere;background:white;display:flex;flex-direction:column;min-height:100svh}
@@ -53,7 +53,7 @@ aside a{min-height:44px;color:var(--muted-link)}
 .bibliography{position:relative;gap:0 1.1rem}
 .bibliography textarea{width:100%}
 /* Copy feedback must not widen the resource row. */
-.confirmed{position:absolute;bottom:100%;left:0;background:#112940;color:white;padding:.2rem .7rem;pointer-events:none;opacity:0}
+.confirmed{position:absolute;bottom:100%;left:0;background:#193d5c;color:white;padding:.2rem .7rem;pointer-events:none;opacity:0}
 .confirmed[data-visible]{opacity:1}
 .confirmed[data-pointer]:not([data-visible]){transition:opacity 200ms ease}
 article{max-width:49rem}
@@ -94,7 +94,7 @@ a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,.strip a{user-select:none;-webkit-user-select:none}
 @media(hover:hover) and (pointer:fine){a:hover,button:hover{text-decoration-thickness:2px}.strip a:hover,.primary:hover{background:var(--deep);color:white}}
 a:active,button:active{background:#dce8f3}
-.strip a:active,.primary:active{background:#0a1e33}
+.strip a:active,.primary:active{background:#12314b}
 @media(max-width:52rem){
 .brand img{width:36px}
 .brand{gap:10px}
@@ -125,7 +125,7 @@ h1,h2{font-size:1.38rem}
  #find:hover{background:var(--deep)}
  #language:hover{text-decoration:underline}
 }
-:is(#find,.primary,.tabs button):is(:active,[data-press]){background:#0a1e33;color:white}
+:is(#find,.primary,.tabs button):is(:active,[data-press]){background:#12314b;color:white}
 :is(#reset,#close,[data-copy]):is(:active,[data-press]){background:#dce8f3;color:var(--deep)}
 .lookup :focus-visible{position:relative;z-index:1}
 .cover{display:block;width:100%;height:auto;margin-bottom:1.6rem}
